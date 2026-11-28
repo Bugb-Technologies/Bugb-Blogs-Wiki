@@ -6,6 +6,7 @@ author: "Animesh Srivastava"
 authorTitle: "CTO, BugB Technologies"
 excerpt: "Cisco and OpenAI released Shirudo, kernel-level shields that block a live exploit while you patch. We drove it with Bravos on a general-purpose model and tested each shield by running the exploit, shield on against shield off."
 category: "company"
+image: "https://e5bnabdufegbkfuq.public.blob.vercel-storage.com/blogs/shields-you-can-prove-bravos-shirudo/cover.png"
 ---
 
 # Shields You Can Prove: Driving Shirudo With Validated Context
