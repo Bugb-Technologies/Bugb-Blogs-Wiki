@@ -4,7 +4,7 @@ slug: "shields-you-can-prove-bravos-shirudo"
 date: "2026-11-28"
 author: "Animesh Srivastava"
 authorTitle: "CTO, BugB Technologies"
-excerpt: "Cisco and OpenAI shipped Shirudo, kernel-level shields that block a live exploit while you patch. We drove it with Bravos on a general-purpose model and proved every shield by running the exploit."
+excerpt: "Cisco and OpenAI released Shirudo, kernel-level shields that block a live exploit while you patch. We drove it with Bravos on a general-purpose model and tested each shield by running the exploit, shield on against shield off."
 category: "company"
 ---
 
@@ -85,6 +85,14 @@ To show it rather than assert it, we ran the lifecycle against VAMPI, a delibera
 
 For each finding, Cert-X-Gen confirmed the exploit against the live instance, and an agent used that confirmed finding to write a native Shirudo upatch. We then ran two tracks. In the source-fix track, we wrote the real fix and re-ran the same exploit against it with the shield bypassed; it failed. In the native-enforcement track, we loaded the signed upatch into a running Shirudo test VM and used a load/unload control to isolate its effect.
 
+Here is how each finding behaved across the lifecycle. A dropped request gives the scanner nothing to grade, so some verdicts come back inconclusive rather than as a clean pass, even where the attack itself was blocked.
+
+| Finding | Baseline, no shield | Shield loaded | Shield unloaded | Legitimate traffic | After source fix, shield off | Scanner verdict, shield loaded |
+|---|---|---|---|---|---|---|
+| SQL injection | Exploit confirmed on the live instance | Attack dies at the kernel | Leaks again | Preserved | Exploit fails | Refuted |
+| Broken object-level authorization | Exploit confirmed on the live instance | Attack dies at the kernel | Leaks again | Preserved | Exploit fails | No conclusive verdict |
+| User enumeration | Exploit confirmed on the live instance | First shield blocked the probe but was too blunt (see below) | Leaks again | First shield dropped real failed logins; the second preserved them | Exploit fails | Inconclusive |
+
 That test VM ran Shirudo's real signing, loading and attestation path: signed upatches, with loads and unloads recorded in a per-boot TPM measurement register. We collected the evidence with `shirudo attest` and checked it offline with `shirudo attest verify`, and the signature and replay checks passed. To be precise about scope: this was a software-TPM lab (QEMU with `swtpm`), and the verification did not pin every production policy input, such as the expected configuration root and boot bindings. It demonstrates Shirudo's verification path working end to end, not a fully trusted production machine.
 
 The load/unload control is the causation evidence: with the shield loaded, the tested attacks die at the kernel; with it unloaded, the same attacks leak again. Legitimate requests kept working across the toggle, with one important exception we hit on the first enumeration shield.
@@ -105,7 +113,7 @@ So we asked a question the setup makes possible. The shield is written by an age
 
 The stronger model's rule, attached at an XDP hook on the plaintext hop in front of VAMPI, rewrote the two tested failed-login responses into one uniform message, so neither the message nor its length told a real username from a fake one. It kept legitimate failed logins returning a usable error instead of hanging them, and it removed the split-header length leak. The honest limits: the rewrite only handles recognized failure responses on that plaintext hop and falls back to a drop for shapes it cannot safely rewrite, and a residual backend timing difference remains, so this is not perfect indistinguishability.
 
-The confirmed finding never changed. We reused it across both designs and got a better rule the second time. That does not mean every model upgrade improves every rule for free; each new shield still has to be authored, tested, signed and deployed. But the confirmed context is the durable asset, and it carried over unchanged.
+The confirmed finding never changed. We reused it across both designs and got a better rule the second time. We changed two things between the designs, a stronger model and more room to work, so we cannot cleanly credit the model alone for the gain. What we can stand behind is narrower and more useful: the same confirmed finding supported both designs, and the second tested better. That does not mean every model upgrade improves every rule for free; each new shield still has to be authored, tested, signed and deployed. But the confirmed context is the durable asset, and it carried over unchanged.
 
 ## Why a General-Purpose Model
 
@@ -128,4 +136,4 @@ The reason to put these together is a clean division of labor between two jobs t
 - Bravos owns the context: confirmed, not suspected, versioned in the repo and proven by running the exploit. It decides what to shield, tests the shield against the confirmed attack and real traffic, and shows when the fix has held.
 - Neither needs a specialized security model. The trust comes from running the exploit and from signed, measured evidence.
 
-Put a shield behind a guess and you get something blind or blunt. Put it behind context that has been validated by execution, and, as in this lab, the window between disclosure and patch gets a lot narrower.
+Put a shield behind a guess and you get something blind or blunt. Put it behind context that has been validated by execution, and the cover you raise in that window is one you have tested, not one you are hoping holds.
