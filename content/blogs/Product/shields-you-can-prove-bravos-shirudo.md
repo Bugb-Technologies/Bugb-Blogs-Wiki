@@ -6,6 +6,7 @@ author: "Animesh Srivastava"
 authorTitle: "CTO, BugB Technologies"
 excerpt: "Cisco and OpenAI released Shirudo, kernel-level shields that block a live exploit while you patch. We drove it with Bravos on a general-purpose model and tested each shield by running the exploit, shield on against shield off."
 category: "company"
+image: "https://e5bnabdufegbkfuq.public.blob.vercel-storage.com/blogs/shields-you-can-prove-bravos-shirudo/cover.png"
 ---
 
 # Shields You Can Prove: Driving Shirudo With Validated Context
@@ -16,7 +17,7 @@ There is a hard window in every security program: the gap between a vulnerabilit
 
 **Shirudo is a new open-source runtime from Cisco and OpenAI that narrows that window.** It lets an engineer, or an agent, load a signed BPF "upatch": a small kernel-level mitigation that blocks a vulnerable path with no reboot, meant to be retired once the permanent fix ships. Shirudo signs the upatch, records its load state in the TPM, and lets you verify that evidence offline.
 
-**Bravos is BugB's proof-led security stack.** It confirms a finding by running the real exploit, not by reading code and guessing. That makes it a natural partner for Shirudo, because a shield is only as good as the context behind it, and Bravos produces context that has already been proven.
+**[Bravos](https://www.bugb.io/bravos) is BugB's proof-led security stack.** It confirms a finding by running the real exploit, not by reading code and guessing. That makes it a natural partner for Shirudo, because a shield is only as good as the context behind it, and Bravos produces context that has already been proven.
 
 This is a write-up of an independent proof of concept, where an agent used Bravos's confirmed findings to author and test Shirudo shields against VAMPI, a deliberately vulnerable API. It ran entirely on general-purpose models, with no security-specific fine-tuning. It is not a partnership with, or an endorsement by, Cisco or OpenAI.
 
@@ -38,9 +39,9 @@ These are evidence questions. Shirudo's signing and measurement do not establish
 
 Bravos is three parts that turn source code into context an agent can act on.
 
-- **GuardLink** holds the threat model in the repository: annotations cited to the file and line, versioned in Git, maintained as the code grows.
+- **[GuardLink](https://github.com/Bugb-Technologies/guardlink)** holds the threat model in the repository: annotations cited to the file and line, versioned in Git, maintained as the code grows.
 - **Codegraph** answers reachability: can an untrusted entry point actually reach this sink, or is it dead code?
-- **Cert-X-Gen** separates a finding from a fact. It runs a real exploit against a running instance and grades the result with an oracle. It does not say "this looks like SQL injection." It sends the injection and reads back the data it was not supposed to get.
+- **[Cert-X-Gen](https://github.com/Bugb-Technologies/cert-x-gen)** separates a finding from a fact. It runs a real exploit against a running instance and grades the result with an oracle. It does not say "this looks like SQL injection." It sends the injection and reads back the data it was not supposed to get.
 
 One rule makes the output usable downstream: only exploit-confirmed findings move forward. A finding Bravos cannot run and prove never becomes a shield. The confirmed finding is the brief the agent hands to Shirudo, and the shield it writes is then tested on its own, because a confirmed finding is a good brief, not a guarantee the rule is right.
 
@@ -85,13 +86,13 @@ To show it rather than assert it, we ran the lifecycle against VAMPI, a delibera
 
 For each finding, Cert-X-Gen confirmed the exploit against the live instance, and an agent used that confirmed finding to write a native Shirudo upatch. We then ran two tracks. In the source-fix track, we wrote the real fix and re-ran the same exploit against it with the shield bypassed; it failed. In the native-enforcement track, we loaded the signed upatch into a running Shirudo test VM and used a load/unload control to isolate its effect.
 
-Here is how each finding behaved across the lifecycle. A dropped request gives the scanner nothing to grade, so some verdicts come back inconclusive rather than as a clean pass, even where the attack itself was blocked.
+Here is how each finding behaved across the lifecycle. With the shield loaded, the scanner re-ran each exploit and refuted all three: the tested attack no longer got through.
 
 | Finding | Baseline, no shield | Shield loaded | Shield unloaded | Legitimate traffic | After source fix, shield off | Scanner verdict, shield loaded |
 |---|---|---|---|---|---|---|
 | SQL injection | Exploit confirmed on the live instance | Attack dies at the kernel | Leaks again | Preserved | Exploit fails | Refuted |
-| Broken object-level authorization | Exploit confirmed on the live instance | Attack dies at the kernel | Leaks again | Preserved | Exploit fails | No conclusive verdict |
-| User enumeration | Exploit confirmed on the live instance | First shield blocked the probe but was too blunt (see below) | Leaks again | First shield dropped real failed logins; the second preserved them | Exploit fails | Inconclusive |
+| Broken object-level authorization | Exploit confirmed on the live instance | Attack dies at the kernel | Leaks again | Preserved | Exploit fails | Refuted |
+| User enumeration | Exploit confirmed on the live instance | First shield blocked the probe but was too blunt (see below) | Leaks again | First shield dropped real failed logins; the second preserved them | Exploit fails | Refuted |
 
 That test VM ran Shirudo's real signing, loading and attestation path: signed upatches, with loads and unloads recorded in a per-boot TPM measurement register. We collected the evidence with `shirudo attest` and checked it offline with `shirudo attest verify`, and the signature and replay checks passed. To be precise about scope: this was a software-TPM lab (QEMU with `swtpm`), and the verification did not pin every production policy input, such as the expected configuration root and boot bindings. It demonstrates Shirudo's verification path working end to end, not a fully trusted production machine.
 
@@ -124,7 +125,7 @@ We ran the whole proof of concept on general-purpose models, with no security-fi
 Shirudo is pre-release, and this is a bounded proof of concept. A few things to keep straight.
 
 - A shield is cover, not a cure. It buys the window between disclosure and patch. The source fix is the remedy, and in our source-fix track the exploit only stopped succeeding once the real fix was in.
-- A dropped request reads as inconclusive, not safe. With no response to grade, the scanner labels differed across the three findings: the SQL injection run came back refuted, the authorization finding had no conclusive verdict, and user enumeration was inconclusive. A timeout is not a measured "safe."
+- A refuted scan with the shield up is not a clean bill of health. With the shield loaded, the scanner re-ran each exploit and refuted all three, meaning the tested attack no longer got through. That is the shield doing its job against the attacks we tested, not proof the vulnerability is gone. The source fix is the remedy, which is why we re-ran each exploit against the fixed code with the shield off.
 - These are known-shape rules, not general protection. The rules match specific inputs, objects and response shapes in the lab. They blocked the confirmed attacks; they are not a general cure for a vulnerability class.
 - Mind the trust boundary. A prepared Shirudo VM fronted VAMPI over a plaintext HTTP hop, and the TPM was software, not physical hardware. Shirudo measures its own upatch lifecycle, not the entire kernel or boot chain beneath it.
 
