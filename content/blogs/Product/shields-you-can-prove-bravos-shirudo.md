@@ -17,7 +17,7 @@ There is a hard window in every security program: the gap between a vulnerabilit
 
 **Shirudo is a new open-source runtime from Cisco and OpenAI that narrows that window.** It lets an engineer, or an agent, load a signed BPF "upatch": a small kernel-level mitigation that blocks a vulnerable path with no reboot, meant to be retired once the permanent fix ships. Shirudo signs the upatch, records its load state in the TPM, and lets you verify that evidence offline.
 
-**Bravos is BugB's proof-led security stack.** It confirms a finding by running the real exploit, not by reading code and guessing. That makes it a natural partner for Shirudo, because a shield is only as good as the context behind it, and Bravos produces context that has already been proven.
+**[Bravos](https://www.bugb.io/bravos) is BugB's proof-led security stack.** It confirms a finding by running the real exploit, not by reading code and guessing. That makes it a natural partner for Shirudo, because a shield is only as good as the context behind it, and Bravos produces context that has already been proven.
 
 This is a write-up of an independent proof of concept, where an agent used Bravos's confirmed findings to author and test Shirudo shields against VAMPI, a deliberately vulnerable API. It ran entirely on general-purpose models, with no security-specific fine-tuning. It is not a partnership with, or an endorsement by, Cisco or OpenAI.
 
@@ -39,9 +39,9 @@ These are evidence questions. Shirudo's signing and measurement do not establish
 
 Bravos is three parts that turn source code into context an agent can act on.
 
-- **GuardLink** holds the threat model in the repository: annotations cited to the file and line, versioned in Git, maintained as the code grows.
+- **[GuardLink](https://github.com/Bugb-Technologies/guardlink)** holds the threat model in the repository: annotations cited to the file and line, versioned in Git, maintained as the code grows.
 - **Codegraph** answers reachability: can an untrusted entry point actually reach this sink, or is it dead code?
-- **Cert-X-Gen** separates a finding from a fact. It runs a real exploit against a running instance and grades the result with an oracle. It does not say "this looks like SQL injection." It sends the injection and reads back the data it was not supposed to get.
+- **[Cert-X-Gen](https://github.com/Bugb-Technologies/cert-x-gen)** separates a finding from a fact. It runs a real exploit against a running instance and grades the result with an oracle. It does not say "this looks like SQL injection." It sends the injection and reads back the data it was not supposed to get.
 
 One rule makes the output usable downstream: only exploit-confirmed findings move forward. A finding Bravos cannot run and prove never becomes a shield. The confirmed finding is the brief the agent hands to Shirudo, and the shield it writes is then tested on its own, because a confirmed finding is a good brief, not a guarantee the rule is right.
 
