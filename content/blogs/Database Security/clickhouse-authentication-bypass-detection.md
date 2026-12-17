@@ -663,9 +663,8 @@ for port in ports:
 ### Official Documentation
 
 1. [ClickHouse HTTP Interface](https://clickhouse.com/docs/interfaces/http)
-2. [ClickHouse User Management](https://clickhouse.com/docs/guides/sre/user-management/users-and-roles)
-3. [ClickHouse Security Best Practices](https://clickhouse.com/docs/operations/security)
-4. [ClickHouse Network Configuration](https://altinitydb.medium.com/locking-down-clickhouse-networking)
+2. [ClickHouse Access Control and Account Management](https://clickhouse.com/docs/concepts/features/security/access-rights)
+3. [ClickHouse Network Configuration](https://altinitydb.medium.com/locking-down-clickhouse-networking)
 
 ### Security Research
 
@@ -687,7 +686,7 @@ for port in ports:
 
 - [Building Single Page Apps with ClickHouse](https://clickhouse.com/blog/building-single-page-applications-with-clickhouse-and-http)
 - [FOFA Cyber Threat Intelligence](https://en.fofa.info)
-- [OWASP Missing Authentication](https://owasp.org/www-community/vulnerabilities/Missing_Authentication)
+- [CWE-306: Missing Authentication for Critical Function](https://cwe.mitre.org/data/definitions/306.html)
 
 ---
 

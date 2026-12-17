@@ -477,7 +477,7 @@ sensitiveMetrics := []string{
 ### Official Documentation
 
 - [Istio Security Best Practices](https://istio.io/latest/docs/ops/best-practices/security/)
-- [Istio Pilot Configuration Reference](https://istio.io/latest/docs/reference/config/istio.pilot.v1alpha1/)
+- [Istio pilot-discovery Reference](https://istio.io/latest/docs/reference/commands/pilot-discovery/)
 - [Istio NetworkPolicy Guide](https://istio.io/latest/docs/ops/configuration/traffic-management/network-topologies/)
 
 ### Research & Tools

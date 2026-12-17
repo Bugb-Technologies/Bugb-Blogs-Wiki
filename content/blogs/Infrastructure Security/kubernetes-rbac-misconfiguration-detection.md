@@ -613,7 +613,7 @@ func testTokenValidity(host string, token string) *Finding {
 1. [Kubernetes RBAC Authorization](https://kubernetes.io/docs/reference/access-authn-authz/rbac/)
 2. [Kubernetes Authentication](https://kubernetes.io/docs/reference/access-authn-authz/authentication/)
 3. [kube-apiserver flags reference](https://kubernetes.io/docs/reference/command-line-tools-reference/kube-apiserver/)
-4. [Kubernetes Security Hardening Guide](https://kubernetes.io/docs/concepts/security/hardening-guide/)
+4. [Kubernetes Security Checklist](https://kubernetes.io/docs/concepts/security/security-checklist/)
 5. [Dashboard Access Control](https://github.com/kubernetes/dashboard/blob/master/docs/user/access-control/README.md)
 
 ### Security Research & CVEs
