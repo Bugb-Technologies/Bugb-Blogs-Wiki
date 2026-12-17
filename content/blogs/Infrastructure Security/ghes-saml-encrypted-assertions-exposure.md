@@ -443,7 +443,7 @@ Such functionality will:
 |-----|-------------|------|
 | CVE-2024-4985 | Original SAML auth bypass | 10.0 |
 | CVE-2024-9487 | Follow-up fix bypass | 9.5 |
-| CVE-2024-6800 | SAML auth bypass (different vector) | 9.8 |
+| CVE-2024-6800 | SAML auth bypass (XML signature wrapping) | 9.5 |
 
 ---
 

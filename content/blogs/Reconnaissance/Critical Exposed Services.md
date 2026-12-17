@@ -78,7 +78,7 @@ Redis, an in-memory data structure store, is notorious for its lack of authentic
 |------|----------|--------------|--------------|------------|
 | 9092 | TCP | **NO AUTH** | CVE-2018-1288, CVE-2019-12399 | **HIGH** |
 | 9093 | TCP (SSL) | **OPTIONAL** | | |
-| 2181 | TCP (ZooKeeper) | **NO AUTH** | CVE-2021-21409 | **HIGH** |
+| 2181 | TCP (ZooKeeper) | **NO AUTH** | CVE-2019-0201 | **HIGH** |
 
 Kafka, a distributed event streaming platform, defaults to no authentication for client communications. The ecosystem involves multiple components, each with potential security issues:
 
@@ -123,7 +123,7 @@ Kubernetes API server provides the primary control plane for clusters. Authentic
 
 | Port | Protocol | Default Auth | CVE Examples | Risk Level |
 |------|----------|--------------|--------------|------------|
-| 2375 | TCP (HTTP) | **NO AUTH** | CVE-2019-5736, CVE-2020-15257 | **CRITICAL** |
+| 2375 | TCP (HTTP) | **NO AUTH** | CVE-2025-9074 | **CRITICAL** |
 | 2376 | TCP (HTTPS) | **CERT-BASED** | | **HIGH** |
 
 The Docker API allows remote management of Docker daemon. Many developers enable the remote API for convenience, often without realizing the security implications:
@@ -170,7 +170,7 @@ Since version 8.0, security features are enabled by default, but many deployment
 
 | Port | Protocol | Default Auth | CVE Examples | Risk Level |
 |------|----------|--------------|--------------|------------|
-| 8080 | TCP (HTTP) | **NO AUTH** | CVE-2019-11250 | **MEDIUM** |
+| 8080 | TCP (HTTP) | **NO AUTH** | | **MEDIUM** |
 
 cAdvisor (Container Advisor) provides container users with resource usage and performance metrics. By default:
 
@@ -259,7 +259,7 @@ RabbitMQ is a message broker that implements AMQP. Unlike some other services, i
 
 | Port | Protocol | Default Auth | CVE Examples | Risk Level |
 |------|----------|--------------|--------------|------------|
-| 27017 | TCP | **NO AUTH** | CVE-2019-2788 | **HIGH** |
+| 27017 | TCP | **NO AUTH** | CVE-2025-14847 | **HIGH** |
 
 MongoDB, a popular NoSQL database, has become infamous for ransomware attacks due to widespread misconfiguration:
 

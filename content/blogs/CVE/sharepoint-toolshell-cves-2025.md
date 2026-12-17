@@ -33,7 +33,7 @@ Microsoft and CISA both confirm **in-the-wild exploitation**, with guidance to *
 * **CVE-2025-49704 — RCE**: Enables code execution on vulnerable on-prem SharePoint servers. Widely chained with 49706. ([CISA][2])
 * **CVE-2025-49706 — Spoofing**: Network spoofing that helps pivot into the RCE path. ([CISA][2])
 * **CVE-2025-53770 — Patch bypass (RCE-related)**: Newer issue related to 49704; Microsoft confirms comprehensive updates now address it. ([Microsoft][1], [NVD][4])
-* **CVE-2025-53771 — Patch bypass (path traversal / security bypass)**: Related to 49706; covered by the July comprehensive updates. ([Microsoft][1])
+* **CVE-2025-53771 — Patch bypass (spoofing)**: Related to 49706; covered by the July comprehensive updates. ([Microsoft][1])
 
 CISA added these to KEV and published a MAR with web-shell and TTP details, underscoring real-world impact. ([CISA][2])
 
