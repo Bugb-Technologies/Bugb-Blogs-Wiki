@@ -588,10 +588,10 @@ def test_path_injection(host, port):
 
 | Engine | CVE Examples | Impact |
 |--------|--------------|--------|
-| **Jinja2** | CVE-2019-8341 | RCE via sandbox escape |
-| **Freemarker** | CVE-2015-8270 | Remote code execution |
+| **Jinja2** | CVE-2016-10745 | Sandbox escape via `str.format` |
+| **Freemarker** | CVE-2022-22954 | RCE in VMware Workspace ONE Access via template injection |
 | **Velocity** | CVE-2020-13936 | RCE via template injection |
-| **ERB** | CVE-2017-17485 | Code execution in Rails |
+| **ERB** | CVE-2016-2098 | Ruby code execution in Rails via unrestricted `render` |
 
 ### Tools & Resources
 

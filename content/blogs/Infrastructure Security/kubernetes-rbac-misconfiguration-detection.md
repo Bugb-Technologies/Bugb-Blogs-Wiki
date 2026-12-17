@@ -621,8 +621,8 @@ func testTokenValidity(host string, token string) *Finding {
 | CVE / Advisory | Description | Severity |
 |---|---|---|
 | CVE-2018-1002105 | K8s API server privilege escalation | CVSS 9.8 |
-| CVE-2019-11247 | K8s API server allows access to custom resources | CVSS 8.1 |
-| CVE-2019-9946 | K8s CNI portmap plugin privilege escalation | CVSS 7.5 |
+| CVE-2019-11247 | Namespace permissions could reach cluster-scoped custom resources | CVSS 5.0 (Kubernetes) |
+| CVE-2019-9946 | CNI portmap rules could take precedence over Kubernetes service rules | CVSS 7.5 |
 | Tesla K8s Breach (2018) | Dashboard exposed → cryptominer deployed | N/A |
 | Shopify K8s Bug Bounty | Anonymous access to internal K8s API | N/A |
 

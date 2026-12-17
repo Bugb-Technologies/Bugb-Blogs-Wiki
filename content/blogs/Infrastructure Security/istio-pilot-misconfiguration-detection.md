@@ -471,8 +471,8 @@ sensitiveMetrics := []string{
 
 | CVE | Description |
 |-----|-------------|
-| CVE-2020-8843 | Istio unauthenticated control plane access |
-| CVE-2022-21701 | Istio privilege escalation via control plane |
+| CVE-2020-8843 | Istio 1.3: Mixer policy bypass through the `x-istio-attributes` header |
+| CVE-2022-21701 | Istio 1.12: users who can create Gateway API gateways can create other resources, such as Pods |
 
 ### Official Documentation
 

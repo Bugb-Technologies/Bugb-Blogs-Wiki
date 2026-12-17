@@ -470,7 +470,7 @@ asymmetric_algs = ['RS256', 'RS384', 'RS512', 'ES256', 'ES384', 'ES512']
 
 | CVE | Library | Description |
 |-----|---------|-------------|
-| CVE-2015-2951 | PyJWT | Algorithm confusion vulnerability |
+| CVE-2022-29217 | PyJWT | Key confusion when all default algorithms are allowed |
 | CVE-2015-9235 | jsonwebtoken | Algorithm not validated |
 | CVE-2022-21449 | Java ECDSA | Psychic signatures |
 

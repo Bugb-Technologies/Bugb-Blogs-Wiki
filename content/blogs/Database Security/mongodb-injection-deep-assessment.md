@@ -735,17 +735,14 @@ Remediation Priority:
 | Year | Incident | Impact |
 |------|----------|--------|
 | 2017 | MongoDB Ransomware | 27,000+ databases hijacked |
-| 2020 | Elasticsearch NoSQL Injection | 200M+ records exposed |
-| 2021 | Imperva Report | 23% of web apps vulnerable to NoSQL injection |
-| 2023 | MongoDB Apocalypse | 1.5M+ unsecured instances found |
 
 ### CVE Database
 
 | CVE | Description | Severity |
 |-----|-------------|----------|
-| CVE-2021-22901 | MongoDB Improper Input Validation | High |
-| CVE-2019-2386 | MongoDB Operator Injection | Medium |
-| CVE-2020-7656 | jquery-validation NoSQL Injection | High |
+| CVE-2021-22911 | Rocket.Chat: unauthenticated NoSQL injection, possible remote code execution | Critical |
+| CVE-2020-35848 | Agentejo Cockpit: NoSQL injection in the new password function | Critical |
+| CVE-2024-53900 | Mongoose: search injection through `$where` in `match` | Critical |
 
 ### Tools & Resources
 

@@ -918,7 +918,7 @@ jobs:
 |--------------|-------------|--------|
 | **CVE-2015-1427** | Groovy script sandbox bypass | RCE in Elasticsearch < 1.4.3 |
 | **CVE-2015-5531** | Directory traversal | Arbitrary file access |
-| **CVE-2021-22144** | Kibana prototype pollution | XSS and privilege escalation |
+| **CVE-2021-22144** | Uncontrolled recursion in the Grok parser | A crafted query crashes the Elasticsearch node |
 | **General** | Misconfigured security | Unauthorized data access |
 
 ### Security Tools & Resources
