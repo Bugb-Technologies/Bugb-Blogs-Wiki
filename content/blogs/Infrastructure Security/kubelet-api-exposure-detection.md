@@ -499,7 +499,7 @@ if err == nil && resp.StatusCode == 200 {
 
 ### Official Documentation
 
-1. [Kubernetes Kubelet Authentication/Authorization](https://kubernetes.io/docs/reference/command-line-tools-reference/kubelet-authentication-authorization/)
+1. [Kubernetes Kubelet Authentication/Authorization](https://kubernetes.io/docs/reference/access-authn-authz/kubelet-authn-authz/)
 2. [Kubernetes CIS Benchmark — Kubelet Configuration](https://www.cisecurity.org/benchmark/kubernetes)
 3. [NSA/CISA Kubernetes Hardening Guide](https://media.defense.gov/2022/Aug/29/2003066362/-1/-1/0/CTR_KUBERNETES_HARDENING_GUIDANCE_1.2_20220829.PDF)
 

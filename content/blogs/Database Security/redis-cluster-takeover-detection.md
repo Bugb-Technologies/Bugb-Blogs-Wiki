@@ -895,7 +895,6 @@ jq -r '.findings[] | [.target, .severity, .title, .cvss_score] | @csv' \
 ### Security Research
 
 - [Redis Security Best Practices](https://redis.io/docs/management/security/)
-- [OWASP Redis Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Redis_Security_Cheat_Sheet.html)
 - [Redis Cluster Internals](https://redis.io/docs/reference/cluster-spec/)
 - [HackTricks: Redis Pentesting](https://book.hacktricks.xyz/network-services-pentesting/6379-pentesting-redis)
 

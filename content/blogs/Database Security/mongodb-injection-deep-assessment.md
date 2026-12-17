@@ -749,11 +749,11 @@ Remediation Priority:
 
 ### Tools & Resources
 
-- [OWASP NoSQL Injection](https://owasp.org/www-community/attacks/NoSQL_Injection)
+- [OWASP NoSQL Injection](https://wstg.owasp.org/latest/11-Injection/02-NoSQL_Injection)
 - [HackTricks MongoDB](https://book.hacktricks.xyz/pentesting-web/nosql-injection)
 - [MongoDB Security](https://docs.mongodb.com/manual/security/)
 - [NoSQLMap](https://github.com/codingo/NoSQLMap) - Exploitation framework
-- [Burp Suite](https://portswigger.net/burp/documentation/desktop/testing-workflow/nosql-injection) - Manual testing guide
+- [PortSwigger: NoSQL Injection](https://portswigger.net/web-security/nosql-injection) - Manual testing guide and labs
 
 ### Detection vs Exploitation
 

@@ -540,7 +540,7 @@ if annotations["eks.amazonaws.com/role-arn"] != "" {
 
 ### Research & Advisories
 
-- [CNCF — RBAC Least Privilege (2021)](https://www.cncf.io/blog/2021/08/20/kubernetes-rbac-least-privilege/)
+- [CNCF — Kubernetes RBAC 101: Authorization (2020)](https://www.cncf.io/blog/2020/08/28/kubernetes-rbac-101-authorization/)
 - [CyberArk — Kubernetes Pentest Methodology](https://www.cyberark.com/resources/threat-research-blog/kubernetes-pentest-methodology-part-1)
 - [Trail of Bits — Kubernetes Security Review](https://github.com/trailofbits/audit-kubernetes)
 

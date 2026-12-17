@@ -604,7 +604,7 @@ def test_path_injection(host, port):
 
 - [Jinja2 Security](https://jinja.palletsprojects.com/en/3.0.x/sandbox/) - Python template engine
 - [Freemarker Security](https://freemarker.apache.org/docs/) - Java template engine 
-- [Thymeleaf Security](https://www.thymeleaf.org/doc/articles/spring-security-integration.html) - Spring Boot templates
+- [Thymeleaf Security](https://www.thymeleaf.org/doc/articles/springsecurity.html) - Spring Boot templates
 - [ERB Documentation](https://ruby-doc.org/stdlib-2.7.0/libdoc/erb/rdoc/ERB.html) - Ruby templates
 
 ---

@@ -872,7 +872,7 @@ jobs:
 ### OWASP Resources
 
 1. **OWASP NoSQL Injection**
- - https://owasp.org/www-community/attacks/NoSQL_Injection
+ - https://wstg.owasp.org/latest/11-Injection/02-NoSQL_Injection
  - Comprehensive guide to NoSQL injection attacks
 
 2. **OWASP Injection Prevention Cheat Sheet**
@@ -927,9 +927,9 @@ jobs:
  - https://github.com/Yelp/elastalert
  - Monitor for suspicious queries
 
-2. **elasticsearch-audit** - Security auditing tool
- - https://github.com/elastic/elasticsearch-audit
- - Analyze Elasticsearch security posture
+2. **Elasticsearch audit logging** - Built into Elasticsearch
+ - https://www.elastic.co/docs/deploy-manage/monitor/stack-audit-logging/enabling-audit-logs
+ - Record who ran which request
 
 3. **ESQueryBuilder** - Safe query construction library
  - Multiple language implementations available
@@ -961,9 +961,9 @@ jobs:
 
 ### Community Resources
 
-1. **Elastic Discuss Forums - Security**
- - https://discuss.elastic.co/c/elasticsearch/security/
- - Community security discussions
+1. **Elastic Discuss Forums - Elasticsearch**
+ - https://discuss.elastic.co/c/elastic-stack/elasticsearch/6
+ - Community discussions
 
 2. **r/elasticsearch Security Threads**
  - https://reddit.com/r/elasticsearch
