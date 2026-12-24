@@ -208,7 +208,7 @@ CERT-X-GEN uses Python to perform comprehensive OAuth security analysis, trackin
 2. **Entropy Analysis**: Calculates actual randomness of state values
 3. **Static Detection**: Compares states across multiple requests
 4. **Provider Recognition**: Identifies Google, GitHub, Facebook, etc.
-5. **Evidence With Each Finding**: Every result carries the state values it was based on
+5. **Evidence With Each Finding**: Every result lists the OAuth endpoints it was based on
 
 ---
 
