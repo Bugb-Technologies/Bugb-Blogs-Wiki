@@ -169,7 +169,7 @@ CERT-X-GEN uses Python's `cryptography` and standard library to perform the actu
 ### Key Advantages
 
 1. **Actual Exploitation**: We don't guess—we prove the vulnerability exists
-2. **Zero False Positives**: If the token works, it's vulnerable
+2. **Confirms Before It Reports**: A finding means the server accepted the forged token
 3. **Evidence Collection**: Captures working exploit as proof
 4. **Automatic Key Extraction**: Handles JWKS, PEM, and other formats
 

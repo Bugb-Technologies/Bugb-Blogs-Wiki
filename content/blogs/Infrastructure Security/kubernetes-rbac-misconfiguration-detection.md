@@ -265,7 +265,7 @@ func testInsecurePort(host string, port int) *Finding {
 
  // Confirm it is the K8s API by looking for canonical response fields
  if !strings.Contains(bodyStr, "APIVersions") && !strings.Contains(bodyStr, "apiVersion") {
- return nil // Not K8s — zero false positives
+ return nil // Not K8s, so nothing to report
  }
 
  // Bonus: enumerate namespaces to gauge impact depth
@@ -437,7 +437,7 @@ The template correctly:
 2. Generated a CRITICAL finding with CVSS 10.0 and full evidence
 3. Handled 3 timeouts gracefully without crashing
 4. Produced clean JSON output for the engine
-5. Zero false positives (API response body verified before flagging)
+5. Checked the API response body before flagging anything
 
 ---
 

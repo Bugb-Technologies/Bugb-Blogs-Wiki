@@ -438,7 +438,7 @@ The template was tested against live FOFA-discovered targets and a local Docker 
 | 144.91.115.224 | 443 | DE | Empty | N/A | Connection refused |
 | 45.33.68.26 | 80 | US | 404 | N/A | Patched since FOFA crawl |
 
-**Key Finding**: All 5 FOFA targets had patched or removed the `.git` exposure since FOFA's last crawl. The template correctly returned `[]` with zero false positives and graceful handling for all unreachable or protected targets.
+**Key Finding**: All 5 FOFA targets had patched or removed the `.git` exposure since FOFA's last crawl. The template returned `[]` for all five, and handled the unreachable and protected targets without errors.
 
 ### Docker Local Test (Confirmed Vulnerable Instance)
 

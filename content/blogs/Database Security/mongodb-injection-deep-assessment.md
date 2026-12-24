@@ -186,7 +186,7 @@ CERT-X-GEN uses Python's HTTP capabilities and intelligent response analysis to 
 1. **Semantic Analysis**: Looks for actual authentication success, not just HTTP 200
 2. **Multi-Vector Testing**: HTTP POST, GET parameters, direct port exposure
 3. **Context-Aware**: Understands what "success" means for each endpoint type
-4. **Zero False Positives**: Only reports when injection **actually works**
+4. **Confirms Before It Reports**: Reports only when the injection **actually works**
 5. **Evidence Collection**: Captures exact payload and response for verification
 
 ---
