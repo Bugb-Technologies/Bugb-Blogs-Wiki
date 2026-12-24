@@ -27,7 +27,7 @@ Kubernetes RBAC (Role-Based Access Control) misconfigurations represent one of t
 | **Affected Versions** | All K8s with insecure-port enabled; K8s with anonymous-auth=true |
 | **Detection Complexity** | Medium (requires HTTP + JSON API awareness) |
 | **Exploitation Difficulty** | Trivial (curl is sufficient once misconfiguration is present) |
-| **FOFA Exposed Instances** | 622,847 K8s API servers on port 6443; 7 confirmed insecure port 8080 |
+| **FOFA Exposed Instances** | 622,847 K8s API servers on port 6443 |
 
 ---
 
@@ -343,10 +343,10 @@ cxg scan --scope k8s-api.example.com --template k8s-rbac-misconfiguration.go \
 [{
  "template_id": "k8s-rbac-misconfiguration",
  "template_name": "Kubernetes RBAC Misconfiguration Detection",
- "host": "151.115.72.137",
+ "host": "203.0.113.10",
  "severity": "CRITICAL",
  "confidence": 98,
- "title": "Kubernetes Insecure API Port Exposed on 151.115.72.137:8080 — Full Unauthenticated Access",
+ "title": "Kubernetes Insecure API Port Exposed on 203.0.113.10:8080 — Full Unauthenticated Access",
  "description": "The Kubernetes API server is running with --insecure-port=8080 enabled...",
  "evidence": {
  "port": 8080,
@@ -400,44 +400,25 @@ cxg scan --scope k8s-api.example.com --template k8s-rbac-misconfiguration.go \
 ### Expected Output — Graceful Timeout
 
 ```
-WARN: Template k8s-rbac-misconfiguration failed for target 182.92.110.203: Operation timed out after 30s
+WARN: Template k8s-rbac-misconfiguration failed for target 203.0.113.11: Operation timed out after 30s
 ```
 No crash, no malformed output — the engine handles it cleanly.
 
 ---
 
-## Real-World Test Results
+## Reading the Results
 
-The template was tested against 5 live Kubernetes instances discovered via FOFA query:
-`port="8080" && body="apiVersion" && body="kind" && body="namespaces"`
+Run it only on systems you own or have written permission to test.
 
-| Target | Country | Port 8080 | Port 6443 | Dashboard | Finding | Notes |
-|--------|---------|-----------|-----------|-----------|---------|-------|
-| 151.115.72.137 | 🇵🇱 PL | OPEN | Timeout | N/A | **CRITICAL** (CVSS 10.0) | K8s insecure port confirmed live |
-| 182.92.110.203 | 🇨🇳 CN | ⏱ Timeout | Timeout | Timeout | None | Host non-responsive during scan |
-| 3.30.222.105 | 🇺🇸 US | ⏱ Timeout | Timeout | Timeout | None | Likely firewalled post-FOFA index |
-| 8.134.176.85 | 🇨🇳 CN | ⏱ Timeout | Timeout | Timeout | None | Likely firewalled post-FOFA index |
-| 139.59.196.38 | 🇬🇧 GB | ⏱ Timeout | Timeout | Timeout | None | FOFA indexed but offline |
+| What the API server answers | Finding | What to do |
+|-----------------------------|---------|------------|
+| Port 8080 lists API versions over plain HTTP | **CRITICAL** (CVSS 10.0) | Remove `--insecure-port`. Current Kubernetes versions no longer have it, so plan the upgrade too |
+| Port 6443 answers strangers, and a binding gives them a powerful role | **CRITICAL** (CVSS 9.8) | Remove the binding for `system:unauthenticated` or `system:anonymous` |
+| Port 6443 answers strangers, with no dangerous binding found | **HIGH** (CVSS 8.8) | Turn off anonymous access |
+| Port 6443 returns 401 or 403 | **INFO: Secured** | Nothing to fix |
+| No answer before the timeout | None | Check that the host was reachable |
 
-**Scan Statistics:**
-- Scan ID: `671bc9ad-3136-47fa-9fd8-eafcb2ebed2c`
-- Duration: 29.72s
-- Targets scanned: 5
-- Findings: 1 (CRITICAL — CVSS 10.0)
-- Response rate: 20% (1/5)
-- False positives: 0
-- Engine crashes: 0
-
-**Key Finding**: `151.115.72.137:8080` (Warsaw, Poland) has a live Kubernetes API server responding with full API access on the insecure HTTP port — no authentication, no TLS. This is a textbook CVSS 10.0 exposure.
-
-**Why 3 timeouts?** FOFA indexes hosts at crawl time; between indexing and scanning, hosts may be firewalled, taken down, or rate-limited. A 20% live response rate is consistent with other Go templates in this repository (Kubelet: 20%, Redis: 53.8%).
-
-The template correctly:
-1. Detected a live K8s insecure port exposure
-2. Generated a CRITICAL finding with CVSS 10.0 and full evidence
-3. Handled 3 timeouts gracefully without crashing
-4. Produced clean JSON output for the engine
-5. Checked the API response body before flagging anything
+The template reads the response body before it reports anything, so another service that happens to use port 8080 is not flagged as Kubernetes. A timeout produces no finding, which is not the same as a secure cluster.
 
 ---
 

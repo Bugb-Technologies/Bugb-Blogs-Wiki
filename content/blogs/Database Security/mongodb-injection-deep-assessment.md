@@ -420,41 +420,19 @@ cxg scan --scope targets.txt --template mongodb-injection-deep.py --timeout 90s
 
 ---
 
-## Real-World Test Results
+## Reading the Results
 
-The template was tested against MongoDB instances and applications discovered via FOFA:
+Run it only on systems you own or have written permission to test. The template checks two different problems, so read them apart:
 
-### Test Campaign Summary
+| Severity | What the check confirmed | What to do |
+|----------|--------------------------|------------|
+| **HIGH** | The application accepted a NoSQL operator where it expected plain text | Validate input types before the query, as shown in the next section |
+| **MEDIUM** | The MongoDB port answers from outside | Bind MongoDB to a private address, turn on authentication and put a firewall in front |
+| No finding | No injection worked and the port did not answer | Check that the application and its login page were reachable |
 
-| Target | Port | MongoDB Detected | HTTP Injection | Port Exposed | Severity |
-|--------|------|------------------|----------------|--------------|----------|
-| 20.62.95.155 | 27017 | | | | MEDIUM |
-| 89.194.213.251 | 27017 | | | | MEDIUM |
-| 182.61.149.98 | 27017 | | | | MEDIUM |
-| 66.151.178.248 | 80 | Unknown | | | Not Vulnerable |
-| 3.15.247.185 | 80 | Unknown | | | Not Vulnerable |
+### An Open Port Is Not Yet a Breach
 
-### Key Findings
-
-** Template Successfully:**
-1. Detected 3 exposed MongoDB ports (27017) across different countries
-2. Correctly identified MEDIUM severity for direct port exposure
-3. Tested HTTP injection vectors on ports 80/443
-4. Gracefully handled unreachable/secured targets
-5. Completed all tests within 90-second timeout
-
-** Analysis:**
-- **60% Detection Rate** (3/5 targets showed vulnerabilities)
-- **0 False Positives** (only real exposures reported)
-- **Geographic Distribution**: GB (1), US (1), CN (1)
-- **Primary Issue**: Exposed MongoDB ports without authentication
-
-** Real-World Impact:**
-The 3 exposed MongoDB instances represent **critical security risks**:
-- Potential for data exfiltration
-- Database tampering
-- Ransomware attacks (well-documented MongoDB ransom cases)
-- Regulatory compliance violations (GDPR, PCI-DSS)
+A MEDIUM finding says that the port answers. It does not say that the database lets anybody in without a password. Try to connect without credentials to your own server to find out. If it lets you in, treat it as urgent, because open MongoDB servers are a well known target for data theft and ransom.
 
 ---
 

@@ -333,10 +333,10 @@ go run kubelet-api-exposure.go 192.168.1.100
  {
  "template_id": "kubelet-api-exposure",
  "template_name": "Kubelet API Exposure Detection",
- "host": "44.244.105.48",
+ "host": "203.0.113.10",
  "severity": "INFO",
  "confidence": 100,
- "title": "Kubelet API Properly Secured on 44.244.105.48:10250",
+ "title": "Kubelet API Properly Secured on 203.0.113.10:10250",
  "description": "Kubelet API on port 10250 requires authentication. This is the expected secure configuration.",
  "evidence": {
  "port": 10250,
@@ -351,35 +351,18 @@ go run kubelet-api-exposure.go 192.168.1.100
 
 ---
 
-## Real-World Test Results
+## Reading the Results
 
-The template was tested against 5 live Kubernetes nodes discovered via FOFA query `port="10250" && protocol="https"` (420,760 total results):
+Run it only on systems you own or have written permission to test.
 
-| Target | Country | Port 10250 Response | Port 10255 Response | Finding | Notes |
-|--------|---------|---------------------|---------------------|---------|-------|
-| 89.233.146.11 | CZ 🇨🇿 | Timeout | N/A | None | Filtered / firewall |
-| 44.244.105.48 | US 🇺🇸 | 401 Unauthorized | N/A | **INFO: Secured** | Authentication enforced |
-| 116.68.172.5 | ID 🇮🇩 | Timeout | N/A | None | Unreachable |
-| 172.104.164.98 | SG 🇸🇬 | Timeout | N/A | None | Filtered |
-| 116.105.225.137 | VN 🇻🇳 | Timeout | N/A | None | Unreachable |
+| What the node answers | Finding | What to do |
+|-----------------------|---------|------------|
+| Port 10250 returns 200 with a pod list | **CRITICAL** | Turn off anonymous access and turn on webhook authorization, as shown in the next section |
+| Port 10255 returns a pod list | The old read only port is open | Set `--read-only-port=0` |
+| Port 10250 returns 401 or 403 | **INFO: Secured** | Nothing to fix |
+| No answer before the timeout | None | Check whether a firewall blocks you or the node is down |
 
-**Scan Statistics:**
-
-| Metric | Value |
-|--------|-------|
-| Scan ID | `7cc02eb7-0508-427f-bb2d-175f7517ec19` |
-| Targets Scanned | 5 |
-| Templates Executed | 1 |
-| Duration | 20.73s |
-| Response Rate | 20% (1/5 responded) |
-| False Positives | **0** |
-| Graceful Failures | **4** (timeouts handled cleanly) |
-
-**Key Findings:**
-- The one responding target (`44.244.105.48`, Portland US) correctly returned `INFO: Properly Secured` — authentication was enforced
-- 4 unreachable targets produced no errors, no findings, and no crashes
-- Template correctly differentiates secured (401/403) from vulnerable (200) nodes
-- Concurrent execution across all 5 targets completed within 30s timeout budget
+A timeout is not a pass. It only says that this machine could not reach the port. Run the check again from inside the cluster network, because that is where an attacker with one compromised pod would stand.
 
 ---
 

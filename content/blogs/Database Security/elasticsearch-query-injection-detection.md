@@ -505,69 +505,24 @@ python3 elasticsearch-query-injection.py
 
 ---
 
-## Real-World Test Results
+## Reading the Results
 
-The template was tested against live Elasticsearch instances discovered via FOFA:
+Run it only on systems you own or have written permission to test. The severity tells you how far the check got:
 
-| Target | Port | Version | JWKS Found | Script Injection | Query Injection | Severity | Notes |
-|--------|------|---------|------------|------------------|-----------------|----------|-------|
-| 18.220.222.105 | 9200 | 8.3.2 | N/A | | | MEDIUM | API exposed, scripts disabled |
-| 36.150.236.169 | 9200 | 8.13.0 | N/A | | | CRITICAL | Full injection + RCE possible |
-| 111.228.50.63 | 9200 | 8.9.0 | N/A | | | CRITICAL | Full injection + RCE possible |
-| 114.67.230.161 | 9200 | N/A | N/A | | | N/A | Unreachable (firewall/down) |
-| 175.27.224.99 | 9200 | N/A | N/A | | | N/A | Unreachable (firewall/down) |
+| Severity | What the check confirmed | What to do |
+|----------|--------------------------|------------|
+| **CRITICAL** | A harmless Painless script such as `1+1` ran and its result came back | Close the port, turn on authentication and restrict scripting |
+| **HIGH** | A query such as `match_all` returned documents without a login | Turn on authentication and limit which indices each role can read |
+| **MEDIUM** | API endpoints such as cluster health answer without a login, but scripts are refused | Turn on authentication. Cluster and node details help an attacker plan |
+| No finding | Nothing answered as Elasticsearch, or every probe was refused | Check that the host was reachable before you count it as safe |
 
-**Key Findings:**
+### What Each Injection Type Tells You
 
-### **Success Metrics**
-- **Detection Rate**: 60% (3/5 targets accessible)
-- **Critical Findings**: 2 instances with script execution enabled
-- **Version Fingerprinting**: Version read on all 3 accessible targets
+1. **Script field injection**: the server runs a script sent by a stranger. The probe only does arithmetic, so it shows that scripts run, not that a full takeover works.
+2. **Query DSL injection**: the server answers queries it should refuse. The evidence lists which query got data back.
+3. **Aggregation injection**: the server gives away index names and field values through aggregations, even where documents are hidden.
 
-### **Critical Vulnerabilities Found**
-1. **Script Field Injection (2 targets)**
- - Painless script execution confirmed
- - Arithmetic operations (1+1) successfully executed
- - Potential for RCE through advanced Painless payloads
- - CVSS 9.8 - Immediate remediation required
-
-2. **Query DSL Injection (2 targets)**
- - Boolean-based injection successful
- - `match_all` queries returned unauthorized data
- - 2 injection vectors per target confirmed
- - Data exfiltration possible
-
-3. **Aggregation Injection (2 targets)**
- - Aggregation queries exposed index names
- - Sensitive data enumeration confirmed
- - Architecture reconnaissance enabled
-
-### **Medium Risk Findings**
-1. **API Exposure (1 target)**
- - Cluster health API accessible
- - Node information exposed
- - Scripts properly disabled (secure configuration)
- - Still requires authentication implementation
-
-### **Detection Breakdown**
-```
-Total Targets Scanned: 5
-Accessible Targets: 3 (60%)
-Vulnerable Targets: 2 (40%)
-Script Injection Vulns: 2 (CRITICAL)
-Query Injection Vulns: 2 (HIGH)
-API Exposure Only: 1 (MEDIUM)
-```
-
-### **Template Effectiveness**
-The template successfully:
-1. Fingerprinted Elasticsearch versions (8.3.2, 8.9.0, 8.13.0)
-2. Detected script execution vulnerabilities
-3. Confirmed Query DSL injection vectors
-4. Identified aggregation injection points
-5. Handled unreachable targets gracefully
-6. Classified severity accurately (Critical vs Medium)
-7. Provided actionable remediation guidance
+The version in the evidence comes from the server's own answer. Compare it with the Elastic security advisories to see which known flaws also apply.
 
 ---
 

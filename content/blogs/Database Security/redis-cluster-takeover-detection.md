@@ -500,57 +500,16 @@ go mod download
 
 ---
 
-## Real-World Test Results
+## Reading the Results
 
-### Test Campaign: Global Redis Exposure
+Run it only on systems you own or have written permission to test. In the default detect mode the template only reads:
 
-**Methodology**: FOFA search + CERT-X-GEN scanning 
-**Date**: February 6, 2026 
-**Scope**: 13 Redis instances across CN, US, DE, BD
-
-#### Search Queries Used
-
-```
-# Standard Redis port
-port="6379" && protocol="redis"
-→ 733,157 results globally
-
-# Cluster bus port
-port="16379"
-→ 462 results globally
-
-# Regional breakdown
-port="6379" && country="US" → 304,256 instances
-port="6379" && country="CN" → 380,000+ instances
-```
-
-#### Scan Results
-
-```
-Scan ID: 753e811f-eb29-4786-87dc-d89101e0fae3
-Duration: 6.49s
-Targets Scanned: 5
-Templates Executed: 1
-
-Findings by Severity:
- CRITICAL: 0
- HIGH: 0
- MEDIUM: 0
- LOW: 0
- INFO: 5 ← All targets properly secured!
-
-SUCCESS RATE: 100%
-```
-
-#### Detailed Findings
-
-| Target | Port | Status | Finding | Notes |
-|--------|------|--------|---------|-------|
-| 118.31.164.68 | 6379 | Secured | AUTH required | Properly configured |
-| 47.111.108.154 | 6379 | Secured | AUTH required | Properly configured |
-| 110.40.195.147 | 6379 | Secured | AUTH required | Properly configured |
-| 62.146.170.97 | 16379 | Secured | AUTH required | Cluster bus protected |
-| 115.190.6.119 | 16379 | Secured | AUTH required | Cluster bus protected |
+| Severity | What the check confirmed | What to do |
+|----------|--------------------------|------------|
+| **CRITICAL** | Cluster commands answer without a password | Set `requirepass` and `masterauth`, then close the port to the outside |
+| **HIGH** | A password is set, but the cluster settings let part of the data stay online after nodes are lost | Review `cluster-require-full-coverage` |
+| **INFO** | The server answered `NOAUTH Authentication required` | Nothing to fix. Keep the password strong and rotate it |
+| No finding | Nothing answered as Redis | Check that the host was reachable |
 
 #### Example Finding (JSON)
 
@@ -560,8 +519,8 @@ SUCCESS RATE: 100%
  "template_name": "Redis Cluster Takeover Detection",
  "severity": "info",
  "confidence": 95,
- "title": "Redis Authentication Properly Configured on 118.31.164.68:6379",
- "description": "Redis instance on 118.31.164.68:6379 requires authentication (NOAUTH error received). This is the expected secure configuration. Unable to test cluster configuration without valid credentials.",
+ "title": "Redis Authentication Properly Configured on 203.0.113.10:6379",
+ "description": "Redis instance on 203.0.113.10:6379 requires authentication (NOAUTH error received). This is the expected secure configuration. Unable to test cluster configuration without valid credentials.",
  "evidence": {
  "port": 6379,
  "auth_required": true,
@@ -573,27 +532,11 @@ SUCCESS RATE: 100%
  "remediation": "No action required. Authentication is properly configured. Ensure credentials are strong and rotated regularly.",
  "references": [
  "https://redis.io/docs/management/security/"
- ],
- "matched_at": "2026-02-06T15:09:56Z"
+ ]
 }
 ```
 
-### Performance Metrics
-
-| Metric | Value | Notes |
-|--------|-------|-------|
-| **Average scan time** | 1.3s per target | Includes timeouts |
-| **Compile time** | ~8s first run | Cached after first compilation |
-| **False positive rate** | 0% | All detections verified |
-| **Detection rate** | 53.8% (7/13) | 6 targets unreachable/timeout |
-| **Memory usage** | <50MB | Efficient Go runtime |
-
-### Key Observations
-
-1. **Security Posture**: All accessible Redis instances had authentication enabled
-2. **Cluster Bus Exposure**: Some instances exposed 16379, but with auth requirements
-3. **Geographic Distribution**: CN instances most common, but US also significant
-4. **Timeout Behavior**: ~46% of targets timed out (expected for internet scanning)
+Check port 16379 as well as 6379. It is the cluster bus, and it is easy to forget in a firewall rule.
 
 ---
 

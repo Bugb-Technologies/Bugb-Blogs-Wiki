@@ -424,21 +424,9 @@ An empty array with exit code 0 means no `.git` directory was found accessible. 
 
 ---
 
-## Real-World Test Results
+## Test Results
 
-The template was tested against live FOFA-discovered targets and a local Docker environment:
-
-### FOFA Scan (5 Targets — `body="ref: refs/heads/"`)
-
-| Target | Port | Country | `.git/HEAD` | Secrets Found | Notes |
-|--------|------|---------|-------------|---------------|-------|
-| nips.nostr.com | 80 | DE | 404 | N/A | Patched since FOFA crawl |
-| 161.35.13.177 | 3000 | US | 404 | N/A | HTML error page |
-| 8.155.171.67 | 8888 | CN | 200 (non-git) | N/A | Chinese app, blocked path |
-| 144.91.115.224 | 443 | DE | Empty | N/A | Connection refused |
-| 45.33.68.26 | 80 | US | 404 | N/A | Patched since FOFA crawl |
-
-**Key Finding**: All 5 FOFA targets had patched or removed the `.git` exposure since FOFA's last crawl. The template returned `[]` for all five, and handled the unreachable and protected targets without errors.
+The template was tested against a local Docker container with a deliberately exposed `.git` directory.
 
 ### Docker Local Test (Confirmed Vulnerable Instance)
 
@@ -451,7 +439,11 @@ The template was tested against live FOFA-discovered targets and a local Docker 
 - GitHub Token (`ghp_*`) in `COMMIT_EDITMSG`, `logs/HEAD`, `logs/refs/heads/master`
 - Credentials in URL in `config`
 
-**Scan duration**: 0.45 seconds for 1 target — extremely fast due to Go's efficient HTTP client.
+**Scan duration**: 0.45 seconds for 1 target.
+
+### Reading a Clean Result
+
+An empty array means that `/.git/HEAD` did not come back as a git file. That can be a 404, an error page sent with status 200, or a server that did not answer. The log on stderr says which one it was. Run it only on systems you own or have written permission to test.
 
 ---
 

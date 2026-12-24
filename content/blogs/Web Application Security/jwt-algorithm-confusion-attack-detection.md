@@ -345,23 +345,17 @@ python3 jwt-algorithm-confusion.py auth.example.com --port 443 --json
 
 ---
 
-## Real-World Test Results
+## Reading the Results
 
-The template was tested against live Keycloak instances discovered via FOFA:
+Run it only on systems you own or have written permission to test.
 
-| Target | Port | JWKS Found | Key Extracted | Vulnerable | Notes |
-|--------|------|------------|---------------|------------|-------|
-| 3.229.181.151 | 443 | | | | Modern Keycloak (patched) |
-| 116.203.254.24 | 80 | | | | Modern Keycloak (patched) |
-| example.com | 443 | | N/A | N/A | No JWT implementation |
+| What you see | What it means | What to do |
+|--------------|---------------|------------|
+| **CRITICAL**, `vulnerable: true` | The server accepted a token signed with its own public key | Pin the accepted algorithms, as shown in the next section, then rotate the keys |
+| **INFO**, `jwks_found: true` | The public key is published and the forged token was refused | Nothing to fix. A public JWKS endpoint is normal |
+| No finding | No JWKS endpoint was found | The app may not use JWT, or the endpoint has another path |
 
-**Key Finding**: Modern Keycloak versions (and most updated JWT libraries) are **NOT vulnerable** to algorithm confusion. However, the template successfully:
-
-1. Discovers JWKS endpoints
-2. Extracts public keys
-3. Attempts exploitation
-4. Correctly identifies patched systems
-5. Gracefully handles non-JWT targets
+**Key point**: a current JWT library that is told which algorithm to expect refuses this attack. The risk sits in older libraries, and in code that lets the token choose its own algorithm.
 
 ---
 

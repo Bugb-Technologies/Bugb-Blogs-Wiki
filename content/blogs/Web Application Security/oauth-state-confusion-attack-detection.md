@@ -461,22 +461,18 @@ python3 oauth-state-confusion.py app.example.com --port 443 --json
 
 ---
 
-## Real-World Test Results
+## Reading the Results
 
-The template was tested against live OAuth implementations discovered via FOFA:
+Run it only on systems you own or have written permission to test.
 
-| Target | Port | Application | OAuth Found | Vulnerable | Severity |
-|--------|------|-------------|-------------|------------|----------|
-| 139.9.80.254 | 80 | GitLab | | | - |
-| 51.159.24.122 | 80 | JupyterHub | | | **CRITICAL** |
-| 34.160.241.225 | 80 | Superset | | N/A | - |
-| 34.84.192.161 | 80 | Redash | | | **CRITICAL** |
-| 95.161.143.35 | 80 | GitLab | | | - |
+| Severity | What the check found | What to do |
+|----------|----------------------|------------|
+| **CRITICAL** | The login redirect has no `state`, or the same `state` every time | Create a random `state` for every login and check it on return |
+| **HIGH** | `state` is present with under 64 bits of randomness | Use a longer random value |
+| **MEDIUM** | `state` has between 64 and 128 bits of randomness | Move to at least 128 bits |
+| **INFO** | `state` is present and looks random | Check that the server also compares it on return |
 
-**Key Findings**:
-- GitLab instances properly implement OAuth state parameters
-- JupyterHub and Redash instances were found with **missing state parameters**
-- Template correctly identifies both vulnerable and secure implementations
+A missing `state` in the redirect is a strong sign, not the whole story. Some apps protect the login with PKCE or a nonce instead, so look at the code before you call it a hole.
 
 ### Sample Critical Finding
 
@@ -485,7 +481,7 @@ The template was tested against live OAuth implementations discovered via FOFA:
 CERT-X-GEN Security Scan Report
 ════════════════════════════════════════════════════════════════════════════════
 
-Target: 51.159.24.122
+Target: app.example.com
 Template: oauth-state-confusion
 Confidence: 85%
 Severity: CRITICAL
