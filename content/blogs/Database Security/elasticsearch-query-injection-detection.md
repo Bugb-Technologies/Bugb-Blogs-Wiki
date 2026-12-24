@@ -1,985 +1,247 @@
 ---
-title: "Elasticsearch Query Injection: Detection and Deep Assessment"
+title: "Elasticsearch query injection: test for it and stop it"
 slug: "elasticsearch-query-injection-detection"
 date: "2026-03-04"
+updated: "2026-12-24"
 author: "BugB Security Team"
 authorTitle: "Security Researchers"
-excerpt: "Detect Elasticsearch query injection through multi-stage assessment from unauthenticated access to script execution."
+excerpt: "Elasticsearch query injection happens when an app pastes a visitor's text into a query instead of passing it as a value. The visitor can then change the query and read records they should not see. Here is how to test your own search page with one character, which ways of building a query leaked when we tried them on Elasticsearch 9.6, and what to write instead."
 category: "database-security"
 ---
 
-# Elasticsearch Query DSL Injection Detection
+# Elasticsearch query injection: test for it and stop it
 
-## Executive Summary
+## The one character test
 
-Elasticsearch Query DSL (Domain Specific Language) injection is a critical NoSQL injection vulnerability that affects applications using Elasticsearch for search and data storage. When user input is directly embedded into Query DSL without proper sanitization, attackers can manipulate queries to:
-
-- **Bypass authentication and authorization controls**
-- **Execute arbitrary Painless scripts on the server**
-- **Extract sensitive data from unauthorized indices**
-- **Cause denial of service through resource exhaustion**
-- **Enumerate internal system architecture**
-
-**The result?** Complete data breach, unauthorized access, and potential remote code execution through script injection.
-
-> **Key Insight**: This vulnerability cannot be detected with simple grep patterns or YAML-based scanners. It requires actual Query DSL manipulation, script execution testing, and response analysis—exactly what CERT-X-GEN's polyglot templates excel at.
-
-### Quick Stats
-
-| Metric | Value |
-|--------|-------|
-| **CVSS Score** | 9.8 (Critical) for script injection, 8.1 (High) for query manipulation |
-| **CWE** | CWE-943 (NoSQL Injection) |
-| **Affected Versions** | All Elasticsearch versions with misconfigured security |
-| **Detection Complexity** | High (requires DSL construction and verification) |
-| **Exploitation Difficulty** | Medium (requires Elasticsearch query syntax knowledge) |
-
----
-
-> **Run this check with CERT-X-GEN** — the polyglot security scanner that executes templates in real programming languages. [Get the templates](https://github.com/Bugb-Technologies/cert-x-gen-templates) | [Install CERT-X-GEN](https://github.com/Bugb-Technologies/cert-x-gen)
->
-> **Template source:** [`elasticsearch-query-injection.py`](https://github.com/Bugb-Technologies/cert-x-gen-templates/blob/main/templates/databases/elasticsearch/elasticsearch-query-injection.py)
-
-## Understanding the Vulnerability
-
-### How Elasticsearch Query DSL Works
-
-Elasticsearch uses a JSON-based Query DSL for search operations. The most common injection points are:
-
-| Injection Vector | Type | Attack Surface | Impact |
-|------------------|------|----------------|--------|
-| **Query DSL** | Boolean/Match/Range queries | Search parameters | Data exfiltration, auth bypass |
-| **Script Fields** | Painless/Groovy scripts | Computed fields | Remote code execution |
-| **Aggregations** | Terms/Stats/Buckets | Analytics parameters | Data enumeration, DoS |
-| **Search Templates** | Mustache templates | Template parameters | Query manipulation |
-
-### The Attack Mechanism
-
-The attack exploits unsafe query construction where user input flows directly into Query DSL:
+Go to the search page of an app you own and search for a word that has results. Then add a double quote to the end of it, like this.
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│ ELASTICSEARCH INJECTION ATTACK │
-├─────────────────────────────────────────────────────────────────┤
-│ │
-│ 1. Attacker identifies Elasticsearch-backed application │
-│ ↓ │
-│ 2. Attacker injects Query DSL operators in search parameters │
-│ ↓ │
-│ 3. Application concatenates input into query without validation │
-│ ↓ │
-│ 4. Malicious query sent to Elasticsearch │
-│ ↓ │
-│ 5. Elasticsearch executes unauthorized query │
-│ ↓ │
-│ 6. Attacker receives sensitive data or confirmation │
-│ ↓ │
-│ 7. If scripts enabled: RCE via Painless injection │
-│ │
-└─────────────────────────────────────────────────────────────────┘
+plan"
 ```
 
-### Why This Happens
+| What happens | What it tells you |
+|---|---|
+| The same results as before | The text is probably passed as a value. Good sign |
+| An error page, a 400 or a 500 | The text is being read as part of the query. Look at the code that builds it |
 
-Vulnerable application code typically looks like this:
+We ran this against seven versions of one small search page. The three that treated the text as part of the query all failed on the quote. The three that passed it as a value all answered as normal. The seventh takes a whole query from the browser, so it fails on any plain word.
 
-```python
-# VULNERABLE: String concatenation in query building
-def search_users(username):
- query = {
- "query": {
- "match": {
- "username": username # Attacker controls this!
- }
- }
- }
- return es.search(index="users", body=query)
+It is a quick sign and not a proof. An app that hides its errors can still be open to this, so the code is the place to be sure.
 
-# Attacker input: {"$ne": null}
-# Result: Returns ALL users (authentication bypass)
+## Two problems that share one name
+
+People use "Elasticsearch injection" for two different things, and the fixes are different.
+
+| | Query injection | An open server |
+|---|---|---|
+| Where the mistake is | In your app's code | In the server's settings |
+| Who can use it | Anybody who can use your search box | Anybody who can reach port 9200 |
+| What they get | Records your app meant to hide | Everything, and often the power to delete it |
+| How you fix it | Pass text as a value | Turn on security and close the port |
+
+A server can have a strong password and still answer an injected query, because the query arrives through your app and your app has the password.
+
+## What leaked when we tried it
+
+We put four records in one index. Two belong to a customer called acme and two to a customer called globex. Then we wrote the same search page in several ways. Each one is meant to show acme only its own records, so a leak here means acme saw globex's.
+
+| How the query was built | Did it leak? |
+|---|---|
+| Text pasted into a JSON string, which the app then parses | **Yes, all of them** |
+| The browser sends the whole request body | **Yes, all of them** |
+| The browser sends the body and the app replaces only the `query` part | **Yes, all of them** |
+| Customer filter and text side by side in one `query_string`, joined by a space | **Yes, all of them** |
+| Text pasted into an ES\|QL query | **Yes, all of them** |
+| Text pasted into a JSON string and sent as it is | No, but the query can be changed |
+| `query_string` for the text, customer filter kept apart | No, but it can search hidden fields |
+| `match` for the text, customer filter kept apart | **No** |
+| `simple_query_string` for the text, customer filter kept apart | **No** |
+
+### Pasting text into JSON
+
+This is the classic mistake.
+
+```js
+// Do not copy this
+const body = JSON.parse(`{"query":{"bool":{
+  "filter":[{"term":{"tenant":"${tenant}"}}],
+  "must":[{"match":{"title":"${text}"}}]}}}`)
 ```
 
-When an attacker provides `{"$ne": null}` or Query DSL operators like `{"match_all": {}}`, they can manipulate the entire query logic.
-
----
-
-## Why Traditional Scanners Fail
-
-### The YAML Limitation
-
-Traditional YAML-based scanners can only detect service presence:
-
-```yaml
-# What Nuclei CAN do:
-id: elasticsearch-detect
-requests:
- - method: GET
- path:
- - "{{BaseURL}}:9200/"
- matchers:
- - type: word
- words:
- - '"tagline" : "You Know, for Search"'
-```
-
-This detects Elasticsearch but **cannot**:
-
-| Capability | YAML | CERT-X-GEN |
-|------------|------|------------|
-| Detect Elasticsearch service | | |
-| Fingerprint exact version | | |
-| Test Query DSL injection | | |
-| Execute Painless scripts | | |
-| Test aggregation injection | | |
-| Verify actual exploitability | | |
-| **Confidence Level** | ~30% | **95%** |
-
-### The Detection Gap
-
-YAML can detect *presence* of Elasticsearch. CERT-X-GEN can verify *actual vulnerability* through real injection attempts.
-
----
-
-## The CERT-X-GEN Approach
-
-CERT-X-GEN uses Python's `urllib` and `json` libraries to construct and execute actual Query DSL injections.
-
-### Detection Strategy
+This search text closes the string early and adds a second `filter`.
 
 ```
-┌──────────────────────────────────────────────────────────────────┐
-│ CERT-X-GEN DETECTION FLOW │
-├──────────────────────────────────────────────────────────────────┤
-│ │
-│ Scanner ──────► Target: GET http://host:9200/ (fingerprint) │
-│ │ │
-│ ▼ │
-│ Scanner: Version detected - Elasticsearch 8.x │
-│ │ │
-│ ▼ │
-│ Scanner ──────► API Test: GET /_cluster/health │
-│ │ │
-│ ▼ │
-│ Scanner: Cluster API accessible (exposed APIs found) │
-│ │ │
-│ ▼ │
-│ Scanner ──────► Injection Test: POST /_all/_search │
-│ │ Body: {"query": {"match_all": {}}} │
-│ ▼ │
-│ Response: Data returned? ───► MEDIUM: Query injection! │
-│ │ │
-│ ▼ │
-│ Scanner ──────► Script Test: POST /_all/_search │
-│ │ Body: {"script_fields": {"test": {...}}} │
-│ ▼ │
-│ Script executed? ───────────► CRITICAL: RCE possible! │
-│ Script blocked? ─────────────► Scripts disabled │
-│ │
-└──────────────────────────────────────────────────────────────────┘
+x"}}],"filter":[{"match_all":{}}],"must":[{"exists":{"field":"title
 ```
 
-### Key Advantages
+JavaScript keeps the last of two keys with the same name, so the customer filter is gone and all four records come back.
 
-1. **Actual Exploitation**: We don't guess—we execute real injections
-2. **Confirms Before It Reports**: A finding means the injected query ran
-3. **Evidence Collection**: Captures working exploit payloads
-4. **Multi-Vector Testing**: Query DSL, scripts, aggregations, templates
-5. **Severity Classification**: Critical for RCE, High for data access
+When we sent the same text to Elasticsearch without parsing it first, Elasticsearch refused it with `Duplicate field 'filter'`. That saved this one attack. It is luck and not a defence, because the visitor can still add new parts to the query.
 
----
+### Letting the browser send the query
 
-## Attack Flow Visualization
-
-### Complete Attack Chain
-
-**Phase 1: Reconnaissance**
-- Identify Elasticsearch Service (port 9200/9243)
-- Fingerprint Version
-- Check Exposed APIs
-
-**Phase 2: Analysis**
-- Test Cluster Health API
-- Enumerate Indices
-- Identify Injection Points
-
-**Phase 3: Exploitation**
-- Inject Query DSL operators
-- Test Script Fields (Painless)
-- Manipulate Aggregations
-- Execute Search Templates
-
-**Phase 4: Verification**
-- Analyze Response Data
-- Confirm Unauthorized Access
-- VULNERABLE or SECURE
-
-### Query Transformation
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│ LEGITIMATE QUERY (SAFE) │
-├─────────────────────────────────────────────────────────────────┤
-│ POST /users/_search │
-│ { │
-│ "query": { │
-│ "match": { │
-│ "username": "john" │
-│ } │
-│ } │
-│ } │
-│ Result: Returns John's profile only │
-└─────────────────────────────────────────────────────────────────┘
- │
- │ Query DSL Injection
- ▼
-┌─────────────────────────────────────────────────────────────────┐
-│ INJECTED QUERY (MALICIOUS) │
-├─────────────────────────────────────────────────────────────────┤
-│ POST /users/_search │
-│ { │
-│ "query": { │
-│ "bool": { ◀── Injected operator! │
-│ "must": [{"match_all": {}}] ◀── Matches ALL documents! │
-│ } │
-│ } │
-│ } │
-│ Result: Returns ALL user profiles AUTH BYPASSED │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-### Script Injection Attack
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│ PAINLESS SCRIPT INJECTION (RCE) │
-├─────────────────────────────────────────────────────────────────┤
-│ POST /_all/_search │
-│ { │
-│ "query": {"match_all": {}}, │
-│ "script_fields": { │
-│ "exploit": { │
-│ "script": { │
-│ "source": "1+1", ◀── Benign test │
-│ "lang": "painless" │
-│ } │
-│ } │
-│ } │
-│ } │
-│ │
-│ If script executes → Painless is enabled → RCE POSSIBLE! │
-│ Advanced: "Runtime.getRuntime().exec('calc')" │
-└─────────────────────────────────────────────────────────────────┘
-```
-
----
-
-## Template Deep Dive
-
-### Core Injection Testing
-
-```python
-def test_query_dsl_injection(host, port, protocol, timeout=5):
- """
- Test for Query DSL injection vulnerabilities.
- Tests boolean-based injection in search queries.
- """
- vulnerabilities = []
- base_url = f"{protocol}://{host}:{port}"
- 
- # Injection payloads for Query DSL
- injection_payloads = [
- # Boolean match_all injection - returns everything
- {
- "query": {
- "bool": {
- "must": [
- {"match_all": {}}
- ]
- }
- }
- },
- # Script query injection (if scripts enabled)
- {
- "query": {
- "script": {
- "script": {
- "source": "true",
- "lang": "painless"
- }
- }
- }
- },
- # Range query injection
- {
- "query": {
- "range": {
- "@timestamp": {
- "gte": "now-1d/d",
- "lt": "now/d"
- }
- }
- }
- }
- ]
- 
- # Test against common indices
- test_indices = ['_all', '*', 'logs-*', 'test']
- 
- for index in test_indices:
- search_url = f"{base_url}/{index}/_search"
- 
- for payload in injection_payloads:
- try:
- json_payload = json.dumps(payload)
- req = Request(search_url, data=json_payload.encode('utf-8'), method='POST')
- req.add_header('Content-Type', 'application/json')
- 
- with urlopen(req, timeout=timeout) as response:
- status_code = response.getcode()
- data = response.read().decode('utf-8')
- 
- if status_code == 200:
- result = json.loads(data)
- hits = result.get('hits', {}).get('hits', [])
- 
- # Data returned = injection successful!
- if hits or result.get('hits', {}).get('total', {}).get('value', 0) > 0:
- vuln = {
- 'type': 'Query DSL Injection',
- 'index': index,
- 'payload': payload,
- 'hits_returned': len(hits),
- 'total_hits': result.get('hits', {}).get('total', {}).get('value', 0)
- }
- vulnerabilities.append(vuln)
- break # Found vulnerability
- 
- except (HTTPError, URLError, socket.timeout):
- continue
- 
- return vulnerabilities
-```
-
-### Script Field Injection Detection
-
-```python
-def test_script_field_injection(host, port, protocol, timeout=5):
- """
- Test for script field injection - CRITICAL vulnerability.
- If Painless scripts execute, RCE is possible.
- """
- vulnerabilities = []
- base_url = f"{protocol}://{host}:{port}"
- 
- # Script field injection payload
- script_payload = {
- "query": {"match_all": {}},
- "script_fields": {
- "test_field": {
- "script": {
- "source": "1+1", # Benign arithmetic test
- "lang": "painless"
- }
- }
- },
- "size": 1
- }
- 
- for index in ['_all', '*']:
- try:
- search_url = f"{base_url}/{index}/_search"
- json_payload = json.dumps(script_payload)
- req = Request(search_url, data=json_payload.encode('utf-8'), method='POST')
- req.add_header('Content-Type', 'application/json')
- 
- with urlopen(req, timeout=timeout) as response:
- status_code = response.getcode()
- data = response.read().decode('utf-8')
- 
- if status_code == 200:
- result = json.loads(data)
- hits = result.get('hits', {}).get('hits', [])
- 
- # Check if script executed
- if hits:
- for hit in hits:
- if 'fields' in hit and 'test_field' in hit['fields']:
- # CRITICAL: Script execution confirmed!
- vuln = {
- 'type': 'Script Field Injection',
- 'index': index,
- 'payload': script_payload,
- 'script_result': hit['fields']['test_field']
- }
- vulnerabilities.append(vuln)
- return vulnerabilities # Critical - stop testing
- 
- except (HTTPError, URLError, socket.timeout):
- continue
- 
- return vulnerabilities
-```
-
----
-
-## Usage Guide
-
-### Basic Usage
-
-```bash
-# Scan a target for Elasticsearch injection
-cxg scan --scope elasticsearch.example.com --template elasticsearch-query-injection.py
-
-# Scan with explicit port
-cxg scan --scope elasticsearch.example.com --ports 9200 --template elasticsearch-query-injection.py
-
-# JSON output for automation
-cxg scan --scope elasticsearch.example.com --template elasticsearch-query-injection.py --output-format json
-
-# Verbose mode for debugging
-cxg scan --scope elasticsearch.example.com --template elasticsearch-query-injection.py -vv
-
-# Extended timeout for slow networks
-cxg scan --scope elasticsearch.example.com --template elasticsearch-query-injection.py --timeout 90s
-```
-
-### Scanning Multiple Targets
-
-```bash
-# From file
-cxg scan --scope @elasticsearch-targets.txt --template elasticsearch-query-injection.py
-
-# CIDR range
-cxg scan --scope 10.0.0.0/24 --ports 9200 --template elasticsearch-query-injection.py
-```
-
-### Direct Template Execution
-
-```bash
-# Run Python template directly
-export CERT_X_GEN_TARGET_HOST=elasticsearch.example.com
-export CERT_X_GEN_TARGET_PORT=9200
-python3 elasticsearch-query-injection.py
-```
-
-### Expected Output (Critical - Script Injection)
+Some apps pass the request body through so the front end can build its own searches. A careful version replaces the `query` part with one that has the customer filter in it. That is not enough. This body still returned globex's records.
 
 ```json
 {
- "findings": [{
- "template_id": "elasticsearch-query-injection",
- "severity": "critical",
- "name": "Elasticsearch Query DSL Injection Vulnerability",
- "description": "CRITICAL: Script field injection vulnerability detected - Painless script execution is enabled. Found 2 Query DSL injection vulnerabilities...",
- "cvss_score": 9.8,
- "evidence": {
- "elasticsearch_detected": true,
- "version": "8.13.0",
- "script_injections": [{
- "type": "Script Field Injection",
- "script_result": [2]
- }],
- "query_injections": [...]
- }
- }]
+  "query": { "match_all": {} },
+  "aggs": {
+    "all": {
+      "global": {},
+      "aggs": { "docs": { "top_hits": { "size": 9 } } }
+    }
+  }
 }
 ```
 
-### Expected Output (Medium - API Exposure Only)
+A [global aggregation](https://www.elastic.co/docs/reference/aggregations/search-aggregations-bucket-global-aggregation) looks at every record in the index and ignores the query, by design. So your filter never applies to it. Suggestions leak in a smaller way. We asked for the spelling of `mergr` as acme and got back `merger`, a word that appears only in a globex record.
+
+### ES|QL, the newer query language
+
+ES|QL reads like SQL and breaks like SQL. We pasted the text into this query.
+
+```
+FROM docs | WHERE tenant == "acme" AND title LIKE "*TEXT*" | KEEP title
+```
+
+Searching for `" OR true OR title LIKE "` returned all four records.
+
+### Query strings
+
+`query_string` lets the visitor use operators and field names. If your records have a `salary` field that the page never shows, a visitor can still search for `salary:>150` and learn who earns more from which records come back.
+
+Joining the filter and the text with only a space is worse. With `default_operator` set to `AND`, a search for `OR tenant:globex` turned the customer filter into an option, and all four records came back.
+
+Elastic's own page says it does not recommend `query_string` for search boxes and points to `match` or `simple_query_string`.
+
+## What to write instead
+
+Build the query as an object. Put the customer filter in its own place, take the customer from the login, and name the fields that may come back.
+
+```js
+const result = await client.search({
+  index: 'docs',
+  _source: ['title'],
+  query: {
+    bool: {
+      filter: [{ term: { tenant: session.tenant } }],
+      must: [{ match: { title: { query: String(text) } } }],
+    },
+  },
+})
+```
+
+`String(text)` matters. If your app reads JSON, a visitor can send an object where you expect a word.
+
+If people need quotes and minus signs in their search, use `simple_query_string` in place of `match` and list the `fields` it may look at.
+
+For ES|QL, send the text as a parameter. Elastic [says this prevents injection](https://www.elastic.co/docs/reference/query-languages/esql/esql-rest), and the attack above returned nothing when we sent it this way.
 
 ```json
 {
- "findings": [{
- "template_id": "elasticsearch-query-injection",
- "severity": "medium",
- "description": "Elasticsearch service detected on host:9200 (version 8.3.2). Found 4 exposed Elasticsearch API endpoints.",
- "cvss_score": 5.0,
- "evidence": {
- "elasticsearch_detected": true,
- "version": "8.3.2",
- "api_exposures": [...]
- }
- }]
+  "query": "FROM docs | WHERE tenant == ? AND MATCH(title, ?) | KEEP title",
+  "params": ["acme", "plan"]
 }
 ```
 
----
+Two things that do not work well:
 
-## Reading the Results
+- **A list of forbidden words.** Elasticsearch accepts a `wrapper` query that holds another query in base64. We hid a script in one and it ran, with the word "script" nowhere in the request.
+- **Using an official client.** The client sends whatever you build. If you paste text into the query, it sends the pasted query.
 
-Run it only on systems you own or have written permission to test. The severity tells you how far the check got:
+## Find it in your code
 
-| Severity | What the check confirmed | What to do |
-|----------|--------------------------|------------|
-| **CRITICAL** | A harmless Painless script such as `1+1` ran and its result came back | Close the port, turn on authentication and restrict scripting |
-| **HIGH** | A query such as `match_all` returned documents without a login | Turn on authentication and limit which indices each role can read |
-| **MEDIUM** | API endpoints such as cluster health answer without a login, but scripts are refused | Turn on authentication. Cluster and node details help an attacker plan |
-| No finding | Nothing answered as Elasticsearch, or every probe was refused | Check that the host was reachable before you count it as safe |
+Run this in your repository. It lists places where a query is built from pasted text in JavaScript, TypeScript, Python or Ruby.
 
-### What Each Injection Type Tells You
-
-1. **Script field injection**: the server runs a script sent by a stranger. The probe only does arithmetic, so it shows that scripts run, not that a full takeover works.
-2. **Query DSL injection**: the server answers queries it should refuse. The evidence lists which query got data back.
-3. **Aggregation injection**: the server gives away index names and field values through aggregations, even where documents are hidden.
-
-The version in the evidence comes from the server's own answer. Compare it with the Elastic security advisories to see which known flaws also apply.
-
----
-
-## Defense & Remediation
-
-### Immediate Actions (CRITICAL)
-
-```python
-# SECURE: Disable inline scripting completely
-PUT /_cluster/settings
-{
- "persistent": {
- "script.inline": false,
- "script.stored": false,
- "script.max_compilations_rate": "75/5m"
- }
-}
-
-# Enable X-Pack Security (now free!)
-xpack.security.enabled: true
-xpack.security.transport.ssl.enabled: true
-xpack.security.http.ssl.enabled: true
+```bash
+git grep -nE 'query_string|"(match|term|must|filter)" *:.*(\$\{|#\{|%s|"\{[a-z_.]+\}")|FROM .*\|.*(\$\{|#\{|%s)' -- '*.js' '*.ts' '*.py' '*.rb'
 ```
 
-### Secure Query Construction
+Read each line it prints and ask one question. Can a visitor's text land inside the quotes? Then look for every place where the browser's own JSON reaches a search call.
 
-```python
-# VULNERABLE: String concatenation
-def search_users(username):
- query = f'{{"query": {{"match": {{"username": "{username}"}}}}}}'
- return es.search(index="users", body=query)
+An empty answer does not mean your app is safe. The command looks for common spellings and cannot follow a value from one file to another.
 
-# SECURE: Use Elasticsearch Python client with typed queries
-from elasticsearch import Elasticsearch
+## Can the server hold the line for you?
 
-def search_users_secure(username: str):
- """Secure user search with input validation."""
- # 1. Validate input type
- if not isinstance(username, str):
- raise ValueError("Username must be string")
- 
- # 2. Sanitize input (reject Query DSL operators)
- forbidden_chars = ['{', '}', '[', ']', '"', '$']
- if any(char in username for char in forbidden_chars):
- raise ValueError("Invalid characters in username")
- 
- # 3. Use client library's query builder
- query = {
- "query": {
- "term": { # Use 'term' not 'match' for exact matching
- "username.keyword": username
- }
- }
- }
- 
- # 4. Execute with proper error handling
- try:
- result = es.search(index="users", body=query, request_timeout=5)
- return result['hits']['hits']
- except Exception as e:
- logger.error(f"Search error: {e}")
- return []
+It is worth having the server refuse even when the app gets it wrong. We tried three ways on version 9.6.
+
+| Way | What we saw | Cost |
+|---|---|---|
+| One index for each customer, and a key that may read only that index | A search in another customer's index is refused | Free |
+| One shared index with a filtered alias for each customer | Searches and the global aggregation stayed inside the filter. **Fetching a record by its id did not**, and neither did suggestions | Free |
+| A role with a document level query | Searches, aggregations and fetching by id all stayed inside. Suggestions are refused | Needs a paid Elastic licence |
+
+A filtered alias looks like a wall and has a door in it. Do not rely on it alone.
+
+## Check whether the server itself is open
+
+Run this from a machine outside your network. Use your own server's name.
+
+```bash
+curl -s -m 5 http://search.example.com:9200/
+curl -sk -m 5 https://search.example.com:9200/
 ```
 
-### Defense-in-Depth Configuration
+| What you see | What it means |
+|---|---|
+| A cluster name and a version | Open. Anybody can read it, so close the port first and set a password next |
+| `missing authentication credentials` | It asks for a login. The port still does not need to face the internet |
+| No answer | It could not be reached from there, which is what you want |
+
+A fresh 9.6 with its own settings turned on passwords and TLS by itself. A fresh 7.17 answered us with no password at all. Elastic [ended support for 7.17](https://www.elastic.co/support/eol) in January 2026, so a server that old needs an upgrade as well as a password.
+
+You can run the same check with CXG, our open source scanner. The [template](https://github.com/Bugb-Technologies/cert-x-gen-templates/blob/main/templates/databases/elasticsearch/elasticsearch-query-injection.py) asks the server directly on port 9200, so it tells you about an open server. It cannot see a mistake in your app's code.
+
+```bash
+cxg scan --scope search.example.com --ports 9200 --templates elasticsearch-query-injection.py
+```
+
+Only test systems you own or have written permission to test.
+
+## Is an injected script a full takeover?
+
+On a current server, not by itself. Elasticsearch runs scripts in a language called Painless that keeps them in a sandbox. On 9.6 and on 7.17 the sum `1+1` ran, and asking for `Runtime` or for a file was refused with an error.
+
+A script can still read any field of a record it can reach. So never paste text into a script. Send values through `params`.
+
+The famous takeover, [CVE-2015-1427](https://nvd.nist.gov/vuln/detail/CVE-2015-1427), used an older script language called Groovy. Both versions we tried answer that Groovy is not supported.
+
+If nothing you run needs scripts, this line in `elasticsearch.yml` turns them off. Some Kibana features use scripts, so try it on a test server first.
 
 ```yaml
-# elasticsearch.yml - Secure Configuration
-
-# 1. Enable Security Features
-xpack.security.enabled: true
-xpack.security.enrollment.enabled: true
-
-# 2. Disable Dynamic Scripting
 script.allowed_types: none
-script.allowed_contexts: []
-
-# 3. Network Security
-network.host: 127.0.0.1 # Bind to localhost only
-http.port: 9200
-http.cors.enabled: false
-
-# 4. Authentication
-xpack.security.authc:
- realms:
- native:
- native1:
- order: 0
-
-# 5. Audit Logging
-xpack.security.audit.enabled: true
-xpack.security.audit.logfile.events.include:
- - authentication_failed
- - access_denied
- - tampered_request
-
-# 6. Index-Level Security
-xpack.security.dls_fls.enabled: true
-
-# 7. Field-Level Security
-xpack.security.fls.enabled: true
-
-# 8. Circuit Breakers (DoS Protection)
-indices.breaker.total.limit: 70%
-indices.breaker.request.limit: 40%
-indices.breaker.fielddata.limit: 40%
 ```
 
-### Application-Level Defenses
+## A correction to this page
 
-```python
-# Input Validation Layer
-class QueryValidator:
- """Validate and sanitize Elasticsearch queries."""
- 
- FORBIDDEN_OPERATORS = [
- 'script', '$where', 'exec', 'eval', 
- 'function', 'return', 'import', 'require'
- ]
- 
- MAX_QUERY_DEPTH = 5
- MAX_QUERY_SIZE = 1024
- 
- @staticmethod
- def validate_query(query: dict) -> bool:
- """
- Validate query structure and content.
- Returns True if safe, raises ValueError if malicious.
- """
- # Check query size
- query_json = json.dumps(query)
- if len(query_json) > QueryValidator.MAX_QUERY_SIZE:
- raise ValueError("Query exceeds size limit")
- 
- # Check for forbidden operators
- if any(op in query_json.lower() for op in QueryValidator.FORBIDDEN_OPERATORS):
- raise ValueError("Query contains forbidden operators")
- 
- # Validate query depth (prevent nested injection)
- if QueryValidator._get_depth(query) > QueryValidator.MAX_QUERY_DEPTH:
- raise ValueError("Query nesting too deep")
- 
- return True
- 
- @staticmethod
- def _get_depth(obj, current_depth=0):
- """Calculate nesting depth of dict/list."""
- if isinstance(obj, dict):
- if not obj:
- return current_depth
- return max(QueryValidator._get_depth(v, current_depth + 1) for v in obj.values())
- elif isinstance(obj, list):
- if not obj:
- return current_depth
- return max(QueryValidator._get_depth(item, current_depth + 1) for item in obj)
- return current_depth
+An earlier version of this page had mistakes, and some of them could have cost you time.
 
-# Usage
-def safe_search(user_query: dict):
- try:
- QueryValidator.validate_query(user_query)
- return es.search(body=user_query)
- except ValueError as e:
- logger.warning(f"Malicious query blocked: {e}")
- return {"error": "Invalid query"}
-```
+- It listed settings to copy into `elasticsearch.yml`. Two of them, `xpack.security.fls.enabled` and an empty `script.allowed_contexts`, stop Elasticsearch from starting. Remove them if you copied them.
+- It gave `{"$ne": null}` as an attack. That is MongoDB. Elasticsearch answers it with an error.
+- It said a script that runs means a takeover is possible. The section above says what we saw when we tried.
 
-### Defense Checklist
+## Questions people ask
 
-**Configuration:**
-- Enable X-Pack Security (authentication + authorization)
-- Disable inline and stored scripts
-- Bind to localhost or use firewall rules
-- Enable TLS/SSL for all connections
-- Implement role-based access control (RBAC)
-- Set circuit breakers to prevent DoS
+### Is Elasticsearch open to SQL injection?
 
-**Application Security:**
-- Use official Elasticsearch client libraries
-- Validate all user inputs (type, length, characters)
-- Use parameterized queries (never string concatenation)
-- Implement query depth and size limits
-- Reject queries containing script operators
-- Use field-level security to restrict data access
+Not in the classic sense, because most searches are JSON and not SQL. The same mistake exists though. ES|QL and Elasticsearch SQL are text, so pasted input can change them. Both take parameters.
 
-**Monitoring & Response:**
-- Enable audit logging for all queries
-- Monitor for unusual query patterns
-- Alert on authentication failures
-- Log all script execution attempts
-- Track query execution times (detect DoS)
-- Implement rate limiting per user/IP
+### Does a password on Elasticsearch stop query injection?
 
-### Framework-Specific Mitigations
+No. Your app logs in with its own password, and the injected query travels through your app.
 
-| Framework/Language | Secure Pattern | Library |
-|-------------------|----------------|---------|
-| **Python** | Use `elasticsearch-py` client | `from elasticsearch import Elasticsearch` |
-| **Node.js** | Use `@elastic/elasticsearch` | `const { Client } = require('@elastic/elasticsearch')` |
-| **Java** | Use High-Level REST Client | `org.elasticsearch.client.RestHighLevelClient` |
-| **Go** | Use `go-elasticsearch` | `github.com/elastic/go-elasticsearch/v8` |
-| **Ruby** | Use `elasticsearch-ruby` | `require 'elasticsearch'` |
+### Is `match` safe with any text?
 
----
+In our tests it treated operators, quotes and brackets as plain words. Keep the customer filter outside it and make sure the value is text.
 
-## Extending the Template
+### Does the official client protect me?
 
-### Adding Custom Injection Vectors
+Only if you pass text as a value. It cannot tell which part of a finished query came from a visitor.
 
-```python
-# Add domain-specific query patterns
-custom_payloads = [
- # GeoPoint injection
- {
- "query": {
- "geo_distance": {
- "distance": "12km",
- "location": {"lat": 40, "lon": -70}
- }
- }
- },
- # Nested query injection
- {
- "query": {
- "nested": {
- "path": "user",
- "query": {"match_all": {}}
- }
- }
- }
-]
-```
+## Keep it from coming back
 
-### Testing Multiple Elasticsearch Versions
+This mistake usually returns with the next search feature, and today a coding agent often writes that feature. [Bravos](https://www.bugb.io/bravos) works inside Claude Code, Codex and Cursor. It writes down which records each customer may see, tests that on your own running app, and keeps the test for the next change. There is a longer guide on [checking that customers see only their own data](https://www.bugb.io/solutions/tenant-isolation-testing), with a script to copy.
 
-```python
-# Version-specific payloads
-VERSION_PAYLOADS = {
- "8.x": [
- # Modern security features
- {"query": {"match_all": {}}},
- ],
- "7.x": [
- # Legacy Groovy scripts
- {"query": {"script": {"script": "1+1", "lang": "groovy"}}},
- ],
- "6.x": [
- # Older DSL syntax
- {"query": {"filtered": {"query": {"match_all": {}}}}},
- ]
-}
-```
+## How we tested
 
-### Integration with CI/CD
-
-```yaml
-# GitHub Actions - Elasticsearch Security Scan
-name: Elasticsearch Security Scan
-
-on:
- schedule:
- - cron: '0 2 * * *' # Daily at 2 AM
- workflow_dispatch:
-
-jobs:
- scan:
- runs-on: ubuntu-latest
- steps:
- - name: Checkout
- uses: actions/checkout@v3
- 
- - name: Run CERT-X-GEN Scan
- run: |
- cxg scan \
- --scope ${{ secrets.ELASTICSEARCH_HOST }} \
- --ports 9200 \
- --template elasticsearch-query-injection.py \
- --output-format json \
- --output results.json
- 
- - name: Check for Vulnerabilities
- run: |
- CRITICAL=$(jq '[.findings[] | select(.severity=="critical")] | length' results.json)
- if [ "$CRITICAL" -gt 0 ]; then
- echo " CRITICAL vulnerabilities found!"
- exit 1
- fi
- 
- - name: Upload Results
- uses: actions/upload-artifact@v3
- with:
- name: scan-results
- path: results.json
-```
-
----
-
-## References
-
-### OWASP Resources
-
-1. **OWASP NoSQL Injection**
- - https://wstg.owasp.org/latest/11-Injection/02-NoSQL_Injection
- - Comprehensive guide to NoSQL injection attacks
-
-2. **OWASP Injection Prevention Cheat Sheet**
- - https://cheatsheetseries.owasp.org/cheatsheets/Injection_Prevention_Cheat_Sheet.html
- - Best practices for preventing all types of injection
-
-3. **OWASP API Security Top 10**
- - https://owasp.org/www-project-api-security/
- - API-specific security concerns including NoSQL injection
-
-### Elasticsearch Official Documentation
-
-1. **Elasticsearch Security**
- - https://www.elastic.co/guide/en/elasticsearch/reference/current/security-settings.html
- - Official security configuration guide
-
-2. **Query DSL Reference**
- - https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl.html
- - Complete Query DSL documentation
-
-3. **Scripting Security**
- - https://www.elastic.co/guide/en/elasticsearch/reference/current/modules-scripting-security.html
- - Painless scripting security best practices
-
-4. **X-Pack Security Features**
- - https://www.elastic.co/guide/en/elasticsearch/reference/current/security-api.html
- - Authentication, authorization, and encryption
-
-### Academic Research & Whitepapers
-
-1. **"NoSQL Injection: Beyond SQL Injection"** - OWASP
- - Analysis of NoSQL-specific injection techniques
-
-2. **"Elasticsearch Security Best Practices"** - Elastic
- - Official security hardening guide
-
-3. **"Query Injection in NoSQL Databases"** - Academic Paper
- - Research on Query DSL and aggregation injection
-
-### CVE Database & Advisories
-
-| CVE/Advisory | Description | Impact |
-|--------------|-------------|--------|
-| **CVE-2015-1427** | Groovy script sandbox bypass | RCE in Elasticsearch < 1.4.3 |
-| **CVE-2015-5531** | Directory traversal | Arbitrary file access |
-| **CVE-2021-22144** | Uncontrolled recursion in the Grok parser | A crafted query crashes the Elasticsearch node |
-| **General** | Misconfigured security | Unauthorized data access |
-
-### Security Tools & Resources
-
-1. **elastalert** - Elasticsearch alerting framework
- - https://github.com/Yelp/elastalert
- - Monitor for suspicious queries
-
-2. **Elasticsearch audit logging** - Built into Elasticsearch
- - https://www.elastic.co/docs/deploy-manage/monitor/stack-audit-logging/enabling-audit-logs
- - Record who ran which request
-
-3. **ESQueryBuilder** - Safe query construction library
- - Multiple language implementations available
- - Prevents injection through typed interfaces
-
-### Penetration Testing Resources
-
-1. **HackTricks - NoSQL Injection**
- - https://book.hacktricks.xyz/pentesting-web/nosql-injection
- - Practical exploitation techniques
-
-2. **PortSwigger Web Security Academy**
- - https://portswigger.net/web-security/nosql-injection
- - Interactive labs and tutorials
-
-3. **CERT-X-GEN Templates Repository**
- - https://github.com/Bugb-Technologies/cert-x-gen-templates
- - Additional Elasticsearch security templates
-
-### Security Advisories
-
-1. **Elastic Security Advisories**
- - https://www.elastic.co/community/security
- - Official vulnerability disclosures
-
-2. **NIST National Vulnerability Database**
- - https://nvd.nist.gov/
- - Search for "Elasticsearch" vulnerabilities
-
-### Community Resources
-
-1. **Elastic Discuss Forums - Elasticsearch**
- - https://discuss.elastic.co/c/elastic-stack/elasticsearch/6
- - Community discussions
-
-2. **r/elasticsearch Security Threads**
- - https://reddit.com/r/elasticsearch
- - Real-world security scenarios
-
-3. **Elasticsearch Security Twitter**
- - @elastic
- - Latest security updates and announcements
-
----
-
-## Ethical Considerations
-
-### Responsible Disclosure
-
-If you discover vulnerabilities using this template:
-
-1. **DO NOT** exploit beyond verification
-2. **DO** report to the organization privately
-3. **WAIT** for reasonable remediation time (90 days standard)
-4. **DOCUMENT** your findings professionally
-5. **CONSIDER** responsible disclosure platforms:
- - HackerOne
- - Bugcrowd
- - Synack
- - Direct security contacts
-
-### Legal Boundaries
-
- **IMPORTANT**: This template is for:
-- Authorized penetration testing
-- Bug bounty programs with scope
-- Internal security assessments
-- Educational research environments
-
- **NEVER use for**:
-- Unauthorized access attempts
-- Production systems without permission
-- Competitive intelligence gathering
-- Malicious data exfiltration
-
-### Testing Guidelines
-
-**Before testing:**
-1. Obtain written authorization
-2. Define clear scope boundaries
-3. Establish communication channels
-4. Agree on testing windows
-5. Document rules of engagement
-
-**During testing:**
-1. Minimize system impact
-2. Avoid data modification/deletion
-3. Log all activities
-4. Stop if unexpected issues occur
-5. Maintain professional ethics
-
-**After testing:**
-1. Provide detailed reports
-2. Offer remediation guidance
-3. Verify fixes after implementation
-4. Maintain confidentiality
-5. Follow up on critical issues
-
----
-
+We ran Elasticsearch 9.6.0 and 7.17.28 from the official images on our own machine on 24 December 2026, with four records and a small Node.js app. The leaks above are what came back. The paid document level filter was tried on Elastic's own free trial licence. We did not test Elastic Cloud or OpenSearch, which can behave differently.
