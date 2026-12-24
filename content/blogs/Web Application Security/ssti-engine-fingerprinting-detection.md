@@ -404,29 +404,16 @@ python3 ssti-engine-fingerprint.py localhost 5000
 
 ---
 
-## Real-World Test Results
+## Reading the Results
 
-The template was tested against live Flask servers discovered via FOFA:
+Run it only on systems you own or have written permission to test.
 
-| Target | Port | Engine | Vulnerable | Response Time | Notes |
-|--------|------|--------|------------|---------------|-------|
-| 143.198.152.168 | 80 | Flask | | 45.65s | Properly sanitized input |
-| 54.209.77.172 | 80 | Flask | | 18.65s | Modern Flask (patched) |
-| 52.28.24.33 | 80 | Flask | | 18.22s | Secure configuration |
-| 149.56.103.96 | 80 | Flask | | 20.53s | No template injection |
+| Severity | What the check found | What to do |
+|----------|----------------------|------------|
+| **HIGH** | A math expression such as `7*7` came back as its answer, so the template engine ran it | Stop passing user input into the template text, as shown in the next section |
+| **INFO** | No payload was evaluated on the paths and parameters tried | Read `paths_tested` and `parameters_tested` to see how much was covered |
 
-**Key Findings**:
-- Template executes reliably across all targets
-- Graceful handling of non-vulnerable applications 
-- Clean JSON output with proper structure
-- Fast execution (18-21s average after optimization)
-- No false positives detected
-
-**Observations**:
-- Modern Flask applications properly sanitize template input
-- The template correctly identifies when SSTI is not present
-- Performance optimizations (3s timeout, reduced payloads) significantly improved speed
-- Template provides clear "info" severity when no vulnerability found
+The engine name in the evidence tells you which documentation to read for the fix. An INFO result covers only the paths and parameters in the evidence. If your app takes input somewhere else, such as a form behind a login, point the template there too.
 
 ---
 

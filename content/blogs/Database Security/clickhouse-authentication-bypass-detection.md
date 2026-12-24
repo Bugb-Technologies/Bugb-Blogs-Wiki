@@ -400,14 +400,14 @@ python3 clickhouse-auth-bypass.py
  "template_name": "ClickHouse Authentication Bypass",
  "severity": "high",
  "cvss_score": 8.6,
- "host": "118.25.14.157",
+ "host": "203.0.113.10",
  "port": 8123,
  "protocol": "http",
- "description": "ClickHouse HTTP interface on 118.25.14.157:8123 allows unauthenticated access. Queries execute without credentials, exposing database operations. System tables accessible - 132 tables enumerated.",
+ "description": "ClickHouse HTTP interface on 203.0.113.10:8123 allows unauthenticated access. Queries execute without credentials, exposing database operations. System tables accessible - 132 tables enumerated.",
  "evidence": {
- "url": "http://118.25.14.157:8123",
+ "url": "http://203.0.113.10:8123",
  "clickhouse_version": "unknown",
- "server_name": "81f5ec6295ae",
+ "server_name": "clickhouse-01",
  "test_query": "SELECT 1",
  "test_response": "1\\n",
  "status_code": 200,
@@ -428,43 +428,25 @@ python3 clickhouse-auth-bypass.py
 
 ---
 
-## Real-World Test Results
+## Reading the Results
 
-The template was tested against live ClickHouse instances discovered via FOFA in January 2026:
+Run it only on systems you own or have written permission to test. Each target ends in one of these states:
 
-| Target IP | Port | Service Detected | Auth Bypass | Tables Found | Status |
-|-----------|------|------------------|-------------|--------------|--------|
-| 118.25.14.157 | 8123 | | VULNERABLE | 132 | CRITICAL |
-| 185.218.21.253 | 8123 | | | 0 | SECURE |
-| 39.98.62.208 | 8123 | | | 0 | SECURE |
-| 94.130.12.239 | 8123 | | | 0 | SECURE |
-| 116.198.36.114 | 8123 | | | 0 | SECURE |
+| What you see | What it means | What to do |
+|--------------|---------------|------------|
+| A finding with `system_table_access: true` | Queries run without a password and the system tables can be read | Treat it as an open database. Close the port first, then set a password |
+| A finding with `system_table_access: false` | `SELECT 1` runs without a password, but the system tables did not answer | Still an exposure. Set a password and check what the default user may do |
+| An empty `findings` list | The server refused the query, or nothing answered as ClickHouse | Check the log to see which of the two it was |
 
-**Detection Success Rate**: 20% (1 vulnerable out of 5 tested)
+### What an Open Server Gives Away
 
-**Key Findings:**
+A finding means that anybody who can reach the port can:
 
-1. **Service Detection**: All 5 targets correctly identified as ClickHouse
-2. **Authentication Testing**: Successfully distinguished authenticated vs. unauthenticated
-3. **System Table Access**: Verified full database access on vulnerable instance
-4. **Secured Instances**: None of the four was flagged
-5. **Graceful Failure**: Handled timeouts and network errors appropriately
+- Read the names of every database, table and column
+- Read the data in them, unless the default user is restricted
+- Change or delete data, if the default user may write
 
-### Vulnerable Instance Deep Dive (118.25.14.157)
-
-**Evidence Collected:**
-```
-Server: 81f5ec6295ae (Docker container ID)
-Unauthenticated Query: SELECT 1 → Returned: 1
-System Tables Query: SELECT count() FROM system.tables → Returned: 132
-Status: VULNERABLE - Full database access without credentials
-```
-
-**Impact:**
-- Complete read access to all 132 system tables
-- Ability to enumerate databases, tables, columns
-- Potential data exfiltration
-- Risk of data modification or deletion
+An empty list is not proof that a server is safe. It says this one check did not get in.
 
 ---
 

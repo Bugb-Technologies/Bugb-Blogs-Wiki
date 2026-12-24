@@ -349,26 +349,17 @@ python3 ghes-saml-encrypted-assertions-exposure.py ghes.example.com --json
 
 ---
 
-## Real-World Test Results
+## Reading the Results
 
-The template was tested against live GitHub Enterprise Server instances discovered via FOFA:
+Run it only on systems you own or have written permission to test. The template reads the version and the SAML metadata. It never tries the bypass itself:
 
-| Target | Version | SAML | Encryption | Exposed | Result |
-|--------|---------|------|------------|---------|--------|
-| 34.73.115.176 | 3.9.9 | | | Yes | HIGH - Potentially exposed |
-| 20.7.130.112 | 3.20.0 | | | No | INFO - Patched |
-| 52.232.249.25 | 3.17.6 | | | No | INFO - Patched |
-| 54.85.240.31 | 3.15.13 | | | No | INFO - Patched |
-| github.mheducation.com | 3.15.13 | | | No | INFO - Patched |
+| Severity | What the check found | What to do |
+|----------|----------------------|------------|
+| **CRITICAL** | An affected version, SAML turned on and signs of encrypted assertions | Upgrade now |
+| **HIGH** or **MEDIUM** | Some of those conditions, not all | Check the SAML settings by hand and plan the upgrade |
+| **INFO** | A patched version | Nothing to fix for this CVE |
 
-**Key Finding**: Most production GHES instances have been patched. The template successfully:
-
-1. Detects GHES instances via multiple methods
-2. Extracts accurate version information
-3. Parses SAML metadata for encryption configuration signals
-4. Correctly identifies exposed vs patched versions
-5. Provides detailed evidence for security teams
-6. Operates safely without exploitation attempts
+A HIGH result means that a server may be exposed. It does not mean that somebody got in, and the template does not prove that they could. If encrypted assertions are off on your server, this CVE does not apply to it, but an old version still needs the upgrade.
 
 ---
 
