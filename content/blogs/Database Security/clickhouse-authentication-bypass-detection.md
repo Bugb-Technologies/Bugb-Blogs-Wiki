@@ -1,674 +1,202 @@
 ---
-title: "ClickHouse Authentication Bypass Detection: From Discovery to Data Extraction"
+title: "ClickHouse without a password: check it and lock it down"
 slug: "clickhouse-authentication-bypass-detection"
 date: "2026-03-04"
+updated: "2026-12-24"
 author: "BugB Security Team"
 authorTitle: "Security Researchers"
-excerpt: "Detect ClickHouse HTTP interfaces exposed without authentication using CERT-X-GEN Python templates."
+excerpt: "ClickHouse ships with a user called default that has no password. It is safe while the server listens only on its own machine, and wide open the moment somebody changes that. One command tells you which one you have. Here is what a stranger could do on version 26.12, the settings that closed it, and what to look for after you set the password."
 category: "database-security"
 ---
 
-# ClickHouse Authentication Bypass Detection
+# ClickHouse without a password: check it and lock it down
 
-## Executive Summary
+## Check yours with one command
 
-ClickHouse is a high-performance columnar database management system designed for online analytical processing (OLAP). By default, ClickHouse's HTTP interface on port 8123 can be configured to allow connections without authentication, creating a critical security vulnerability that exposes sensitive data and database operations to unauthorized users.
-
-**The result?** Complete database access. An attacker can execute queries, enumerate tables, extract data, and potentially modify database contents—all without credentials.
-
-> **Key Insight**: This vulnerability cannot be detected through simple port scanning or banner grabbing. It requires actual query execution, authentication testing, and database enumeration—exactly what CERT-X-GEN's polyglot templates excel at.
-
-### Quick Stats
-
-| Metric | Value |
-|--------|-------|
-| **CVSS Score** | 8.6 (High) |
-| **CWE** | CWE-306 (Missing Authentication) |
-| **Default Port** | 8123 (HTTP), 8443 (HTTPS) |
-| **Detection Complexity** | Medium (requires query execution) |
-| **Exploitation Difficulty** | Low (once exposed) |
-| **Global Exposure** | 108,253+ instances (FOFA data, Jan 2026) |
-
----
-
-
-> **Run this check with CERT-X-GEN** — the polyglot security scanner that executes templates in real programming languages. [Get the templates](https://github.com/Bugb-Technologies/cert-x-gen-templates) | [Install CERT-X-GEN](https://github.com/Bugb-Technologies/cert-x-gen)
->
-> **Template source:** [`clickhouse-auth-bypass.py`](https://github.com/Bugb-Technologies/cert-x-gen-templates/blob/main/templates/databases/clickhouse/clickhouse-auth-bypass.py)
-
-## Understanding the Vulnerability
-
-### ClickHouse Authentication Architecture
-
-ClickHouse supports multiple authentication methods for its HTTP interface:
-
-| Method | Configuration | Security |
-|--------|--------------|----------|
-| **No Authentication** | Default user without password | VULNERABLE |
-| **Basic Auth** | User/password in request | SECURE |
-| **X-ClickHouse-User/Key** | Custom headers | SECURE |
-| **X.509 Certificates** | Certificate-based auth | SECURE |
-| **Network Restrictions** | IP whitelist | SECURE |
-
-### The Vulnerability Mechanism
-
-The attack exploits a dangerous default configuration:
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│ CLICKHOUSE AUTHENTICATION BYPASS ATTACK │
-├─────────────────────────────────────────────────────────────────┤
-│ │
-│ 1. Attacker discovers ClickHouse HTTP interface (port 8123) │
-│ ↓ │
-│ 2. Attacker sends unauthenticated query: SELECT 1 │
-│ ↓ │
-│ 3. Server receives query WITHOUT credentials │
-│ ↓ │
-│ 4. Server checks: Is 'default' user password set? │
-│ ├── Yes: Returns 516 AUTHENTICATION_FAILED │
-│ └── No: Processes query and returns results │
-│ ↓ │
-│ 5. Query executes successfully! ACCESS GRANTED │
-│ ↓ │
-│ 6. Attacker enumerates system tables: SELECT * FROM system.* │
-│ ↓ │
-│ 7. Attacker extracts data, modifies tables, exfiltrates DB │
-│ │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-### Why This Happens
-
-Vulnerable ClickHouse instances typically result from:
-
-1. **Default Installation**: ClickHouse installs with a `default` user and empty password
-2. **Misconfigured Networks**: `<listen_host>::</listen_host>` allows public access
-3. **Missing Access Controls**: No IP restrictions or firewall rules
-4. **Outdated Documentation**: Older tutorials don't emphasize security best practices
-
-Vulnerable configuration (`/etc/clickhouse-server/users.xml`):
-
-```xml
-<!-- VULNERABLE: Default user without password -->
-<yandex>
- <users>
- <default>
- <!-- No password element = empty password = NO AUTHENTICATION -->
- <networks>
- <ip>::/0</ip> <!-- Allows any IP -->
- </networks>
- <profile>default</profile>
- <quota>default</quota>
- </default>
- </users>
-</yandex>
-```
-
----
-
-## Why Traditional Scanners Fall Short
-
-### The YAML Limitation
-
-Traditional YAML-based scanners can detect ClickHouse services but cannot verify authentication:
-
-```yaml
-# What Nuclei CAN do:
-id: clickhouse-detection
-requests:
- - method: GET
- path:
- - "{{BaseURL}}/ping"
- matchers:
- - type: word
- words:
- - "Ok."
- - type: header
- headers:
- - "X-ClickHouse-Server"
-```
-
-This detects the service but **cannot**:
-
-| Capability | YAML | CERT-X-GEN |
-|------------|------|------------|
-| Detect ClickHouse service | | |
-| Send test SQL query | | |
-| Parse query response | | |
-| Enumerate system tables | | |
-| Count accessible tables | | |
-| Distinguish auth errors | | |
-| **Confidence Level** | ~30% | **95%** |
-
-### The Detection Gap
-
-YAML-based scanners can detect *indicators* of ClickHouse presence. CERT-X-GEN can verify *actual exploitability* by executing queries and enumerating database access.
-
-**Key Limitations of YAML:**
-- Cannot execute SQL queries
-- Cannot parse tabular response data
-- Cannot distinguish between authentication errors and network issues
-- Cannot test multiple authentication vectors
-- Cannot validate database-level permissions
-
----
-
-## The CERT-X-GEN Approach
-
-CERT-X-GEN uses Python's `urllib` and custom parsing to perform actual database queries, not just service detection.
-
-### Detection Strategy
-
-```
-┌──────────────────────────────────────────────────────────────────┐
-│ CERT-X-GEN DETECTION FLOW │
-├──────────────────────────────────────────────────────────────────┤
-│ │
-│ Scanner ──────► Target: GET /ping (service detection) │
-│ │ │
-│ ▼ │
-│ Scanner: Parse response headers for ClickHouse indicators │
-│ │ │
-│ ▼ │
-│ Scanner ──────► Target: /?query=SELECT 1 (no auth) │
-│ │ │
-│ ▼ │
-│ Response Analysis: │
-│ ├── HTTP 200 + "1" ───► Continue to system table test │
-│ ├── HTTP 516 ───► Authentication enabled (not vulnerable) │
-│ └── HTTP 403 ───► Access denied (not vulnerable) │
-│ │ │
-│ ▼ │
-│ Scanner ──────► Target: /?query=SELECT count() FROM system.tables│
-│ │ │
-│ ▼ │
-│ Response 200 + table count? ───► CRITICAL: Full DB access! │
-│ Response 4xx/5xx? ──────────► MEDIUM: Limited access │
-│ │
-└──────────────────────────────────────────────────────────────────┘
-```
-
-### Key Advantages
-
-1. **Actual Query Execution**: We execute real SQL queries to verify access
-2. **Confirms Before It Reports**: A finding means the server ran our query without a password
-3. **Severity Classification**: Distinguishes between query access and data access
-4. **Graceful Error Handling**: Properly handles timeouts, network errors, auth errors
-5. **Multi-Protocol Testing**: Tests both HTTP and HTTPS automatically
-6. **Evidence Collection**: Captures query responses, headers, table counts
-
----
-
-## Attack Flow Visualization
-
-### Complete Attack Chain
-
-**Phase 1: Service Discovery**
-- Port Scan: Detect port 8123 or 8443
-- Ping Endpoint: GET /ping
-- Identify ClickHouse Service
-
-**Phase 2: Authentication Testing**
-- No Credentials: /?query=SELECT 1
-- Default Credentials: user=default&password=
-- Analyze Response Codes
-
-**Phase 3: Access Verification**
-- System Tables: SELECT count() FROM system.tables
-- Database Enumeration: SELECT name FROM system.databases
-- Count Accessible Resources
-
-**Phase 4: Impact Assessment**
-- Data Access: Can read data?
-- Write Access: Can modify data?
-- Classify Severity: CRITICAL or HIGH
-
-### Query Response Patterns
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│ UNAUTHENTICATED QUERY TEST │
-├─────────────────────────────────────────────────────────────────┤
-│ │
-│ Request: GET http://target:8123/?query=SELECT 1 │
-│ │
-│ ┌─ VULNERABLE RESPONSE ────────────────────────────────────┐ │
-│ │ HTTP/1.1 200 OK │ │
-│ │ X-ClickHouse-Server-Display-Name: clickhouse-server │ │
-│ │ X-ClickHouse-Query-Id: abc-123-def-456 │ │
-│ │ X-ClickHouse-Format: TabSeparated │ │
-│ │ │ │
-│ │ 1 ◀── Query result! │ │
-│ └──────────────────────────────────────────────────────────┘ │
-│ │
-│ ┌─ SECURED RESPONSE ───────────────────────────────────────┐ │
-│ │ HTTP/1.1 403 Forbidden │ │
-│ │ X-ClickHouse-Exception-Code: 516 │ │
-│ │ │ │
-│ │ Code: 516. DB::Exception: default: Authentication │ │
-│ │ failed: password is incorrect or there is no user │ │
-│ │ with such name. (AUTHENTICATION_FAILED) │ │
-│ └──────────────────────────────────────────────────────────┘ │
-│ │
-└─────────────────────────────────────────────────────────────────┘
-```
-
----
-
-## Template Deep Dive
-
-### Core Detection Implementation
-
-```python
-def test_unauthenticated_query(base_url, query, timeout=5):
- """
- Test if query executes without authentication.
- Returns: (success, status_code, response_data, headers)
- """
- try:
- # URL encode the query
- encoded_query = quote(query)
- test_url = f"{base_url}/?query={encoded_query}"
- 
- req = Request(test_url)
- req.add_header('User-Agent', 'Mozilla/5.0')
- req.add_header('Accept', '*/*')
- 
- ctx = create_ssl_context()
- with urlopen(req, timeout=timeout, context=ctx) as response:
- status_code = response.getcode()
- headers = dict(response.info())
- response_data = response.read().decode('utf-8', errors='ignore')
- 
- # Check for successful query execution
- if status_code == 200 and response_data:
- return True, status_code, response_data, headers
- 
- except HTTPError as e:
- status_code = e.code
- response_data = e.read().decode('utf-8', errors='ignore')
- 
- # Check for authentication errors (indicates security is enabled)
- if status_code == 401:
- return False, status_code, response_data, {}
- elif status_code == 516 or 'Authentication failed' in response_data:
- return False, status_code, response_data, {}
- 
- return False, None, None, {}
-```
-
-### Service Detection
-
-```python
-def detect_clickhouse_service(base_url, timeout=5):
- """
- Detect if ClickHouse HTTP interface is present.
- Returns: (is_clickhouse, version, server_name)
- """
- try:
- # Ping endpoint
- req = Request(f"{base_url}/ping")
- req.add_header('User-Agent', 'Mozilla/5.0')
- 
- ctx = create_ssl_context()
- with urlopen(req, timeout=timeout, context=ctx) as response:
- headers = dict(response.info())
- response_data = response.read().decode('utf-8', errors='ignore')
- 
- # Check for ClickHouse indicators
- server_header = headers.get('Server', '')
- display_name = headers.get('X-ClickHouse-Server-Display-Name', '')
- 
- if 'ClickHouse' in server_header or 'X-ClickHouse' in str(headers) \
- or response_data.strip() == 'Ok.':
- # Extract version
- version_match = re.search(r'ClickHouse/([0-9.]+)', server_header)
- version = version_match.group(1) if version_match else "unknown"
- 
- return True, version, display_name or "ClickHouse"
- except:
- pass
- 
- return False, None, None
-```
-
-### System Table Enumeration
-
-```python
-def test_data_access(base_url, timeout=5):
- """
- Test if we can access system tables (conclusive proof of bypass).
- Returns: (success, table_count, error_message)
- """
- try:
- # Query system.tables to enumerate accessible tables
- query = "SELECT count() FROM system.tables"
- encoded_query = quote(query)
- test_url = f"{base_url}/?query={encoded_query}"
- 
- req = Request(test_url)
- ctx = create_ssl_context()
- 
- with urlopen(req, timeout=timeout, context=ctx) as response:
- if response.getcode() == 200:
- data = response.read().decode('utf-8', errors='ignore')
- table_count = int(data.strip())
- return True, table_count, None
- except HTTPError as e:
- error_msg = e.read().decode('utf-8', errors='ignore')
- return False, 0, error_msg
- 
- return False, 0, None
-```
-
----
-
-## Usage Guide
-
-### Basic Usage
+Run this from a machine outside your network. Use your own server's name.
 
 ```bash
-# Scan a target for ClickHouse authentication bypass
+curl -s -m 5 -w '\n[%{http_code}]\n' 'http://clickhouse.example.com:8123/?query=SELECT%20currentUser()'
+```
+
+| What you see | What it means |
+|---|---|
+| `default` and `[200]` | Open. The server ran a query for somebody with no password |
+| `Authentication failed` and `[401]` | It asks for a login. Older versions may answer 403 |
+| `[000]` | It could not be reached from there, which is what you want |
+
+If yours is open, close port 8123 in your firewall now and read the rest after. ClickHouse also listens on port 9000 for its own client, and that port gives the same access.
+
+Only test systems you own or have written permission to test.
+
+## How a server ends up open
+
+A new ClickHouse has a user called `default` with an empty password, and it may connect from any address. What keeps it private is that the server listens only on its own machine.
+
+So it takes one change to open it, and there are two common ones.
+
+**Changing `listen_host`.** Somebody wants to reach the server from another machine and sets `listen_host` to `0.0.0.0` or `::`. It works on the first try, with no password asked, so nobody goes back.
+
+**Skipping the user setup in Docker.** The official image is careful. With no password set it accepts connections only from inside the container, so your app cannot connect. A quick search suggests `CLICKHOUSE_SKIP_USER_SETUP=1`, and that makes the error go away. We started the image both ways.
+
+| How the image was started | From inside | From another address |
+|---|---|---|
+| No settings | Answers | Not reachable |
+| `CLICKHOUSE_SKIP_USER_SETUP=1` | Answers | **Answers with no password** |
+
+Set `CLICKHOUSE_PASSWORD` instead. It fixes the same error and keeps the door shut.
+
+## What a stranger could do
+
+We opened a fresh ClickHouse 26.12 to the network, left everything else as shipped, and sent queries from another address with no login.
+
+| We tried | Result |
+|---|---|
+| Read every row of a table | Worked |
+| Add rows | Worked |
+| Delete the table | Worked |
+| Make the server send a web request to an address we chose | Worked |
+| **Create a new user with its own password** | **Worked** |
+| Read `/etc/passwd` from the server's disk | Refused |
+
+The web request matters because the server may be able to reach things that you cannot reach from outside, such as other machines on its network.
+
+The new user matters most, and it is why a password alone is not the end of the job.
+
+## Set the password, then look for visitors
+
+### 1. Set a password without breaking the server
+
+First make the hash of a long random password.
+
+```bash
+printf '%s' 'your long random password' | sha256sum
+```
+
+Then make a new file, `/etc/clickhouse-server/users.d/passwords.xml`. Leave `users.xml` alone, because an upgrade may replace it.
+
+```xml
+<clickhouse>
+  <users>
+    <default>
+      <password remove="1"/>
+      <password_sha256_hex>PUT THE HASH HERE</password_sha256_hex>
+      <networks replace="1">
+        <ip>127.0.0.1</ip>
+        <ip>::1</ip>
+      </networks>
+    </default>
+  </users>
+</clickhouse>
+```
+
+Two lines in there are easy to miss.
+
+- `password remove="1"` takes away the empty password that ships with the server. Without this line the server finds two passwords for one user and does not start.
+- `networks replace="1"` replaces the rule that lets `default` connect from anywhere. Now it works only on the server itself, even for somebody who has the password.
+
+Restart the server and run the check from the top of this page again.
+
+### 2. Give your app its own user
+
+Your app does not need to be `default`. Add a user inside the same `users` block that can do one job.
+
+```xml
+<report_app>
+  <password_sha256_hex>PUT ANOTHER HASH HERE</password_sha256_hex>
+  <networks><ip>10.0.0.0/8</ip></networks>
+  <profile>readonly</profile>
+  <quota>default</quota>
+  <grants>
+    <query>GRANT SELECT ON shop.orders</query>
+  </grants>
+</report_app>
+```
+
+We gave this user one table to read. Reading a second table, adding rows, creating a user and sending a web request were all refused. A login from an address outside the list was refused too.
+
+Change `10.0.0.0/8` to the addresses your app really uses.
+
+### 3. Look for users you did not create
+
+This is the step that gets missed. While our server was open we created a user called `sneaky`. Then we set the password and restarted. Strangers got a 401, and **`sneaky` could still log in from another address**.
+
+Run this as `default` on the server.
+
+```sql
+SELECT name, storage, auth_type FROM system.users
+```
+
+Users from your files show `users_xml` in the storage column. A user somebody made with a query shows `local_directory`. If you see one you do not know, note down what it is, then remove it.
+
+```sql
+DROP USER sneaky
+```
+
+Then look at what was asked while the server was open. The query log keeps the address each query came from.
+
+```sql
+SELECT event_time, user, address, substring(query, 1, 120) AS query
+FROM system.query_log
+WHERE type = 'QueryStart'
+ORDER BY event_time DESC
+LIMIT 100
+```
+
+If you find addresses you do not know, treat the data as read by somebody else. Anybody with full access could also have cleared this log, so an empty one proves little.
+
+### 4. Ask the server what it thinks
+
+ClickHouse now warns about this itself. On our open server this query named the problem and the user.
+
+```sql
+SELECT message FROM system.warnings
+```
+
+## Encrypt the connection
+
+A password sent to port 8123 travels as plain text. If the app and the database are on different machines, turn on `https_port` and close the plain one. ClickHouse has a [guide to setting up TLS](https://clickhouse.com/docs/concepts/features/security/tls/configuring-tls).
+
+## Scan more than one server
+
+CXG is our open source scanner. This check sends a harmless query with no password and reports a server that answers it.
+
+```bash
 cxg scan --scope clickhouse.example.com --ports 8123 --templates clickhouse-auth-bypass.py
-
-# Scan with default HTTP port
-cxg scan --scope clickhouse.example.com --templates clickhouse-auth-bypass.py
-
-# Scan HTTPS ClickHouse (port 8443)
-cxg scan --scope clickhouse.example.com --ports 8443 --templates clickhouse-auth-bypass.py
-
-# JSON output
-cxg scan --scope clickhouse.example.com --templates clickhouse-auth-bypass.py --output-format json
 ```
 
-### Direct Template Execution
+It reported our open server and stayed quiet on the closed one. The code is [in the template](https://github.com/Bugb-Technologies/cert-x-gen-templates/blob/main/templates/databases/clickhouse/clickhouse-auth-bypass.py), so you can read what it sends first. It does not look for weak passwords or for users that somebody left behind.
 
-```bash
-# Run the Python template directly
-export CERT_X_GEN_TARGET_HOST=clickhouse.example.com
-export CERT_X_GEN_TARGET_PORT=8123
-python3 clickhouse-auth-bypass.py
-```
+## A correction to this page
 
-### Expected Output (Vulnerable - HIGH Severity)
+An earlier version of this page showed a configuration with both `password` and `password_sha256_hex` for the same user. ClickHouse does not start with that. The log says `Cannot specify multiple authentication methods for user default`. If you copied it, keep only the hash and add the `password remove` line above.
 
-```json
-{
- "findings": [{
- "template_id": "clickhouse-auth-bypass",
- "template_name": "ClickHouse Authentication Bypass",
- "severity": "high",
- "cvss_score": 8.6,
- "host": "203.0.113.10",
- "port": 8123,
- "protocol": "http",
- "description": "ClickHouse HTTP interface on 203.0.113.10:8123 allows unauthenticated access. Queries execute without credentials, exposing database operations. System tables accessible - 132 tables enumerated.",
- "evidence": {
- "url": "http://203.0.113.10:8123",
- "clickhouse_version": "unknown",
- "server_name": "clickhouse-01",
- "test_query": "SELECT 1",
- "test_response": "1\\n",
- "status_code": 200,
- "system_table_access": true,
- "accessible_tables": 132
- }
- }]
-}
-```
+## Questions people ask
 
-### Expected Output (Not Vulnerable)
+### Does ClickHouse have a default password?
 
-```json
-{
- "findings": []
-}
-```
+No. The `default` user ships with an empty password, which means anybody who can reach the server is let in.
 
----
+### Is it enough to block port 8123?
 
-## Reading the Results
+No. Block 9000 as well, and set a password anyway. A firewall rule is one edit away from being gone, and it does nothing about somebody already inside your network.
 
-Run it only on systems you own or have written permission to test. Each target ends in one of these states:
+### Can I delete the default user?
 
-| What you see | What it means | What to do |
-|--------------|---------------|------------|
-| A finding with `system_table_access: true` | Queries run without a password and the system tables can be read | Treat it as an open database. Close the port first, then set a password |
-| A finding with `system_table_access: false` | `SELECT 1` runs without a password, but the system tables did not answer | Still an exposure. Set a password and check what the default user may do |
-| An empty `findings` list | The server refused the query, or nothing answered as ClickHouse | Check the log to see which of the two it was |
+You can, and ClickHouse [explains how](https://clickhouse.com/docs/resources/support-center/knowledge-base/security/remove-default-user). Make another user with full rights first. If you run a cluster, check that the servers do not use `default` to talk to each other.
 
-### What an Open Server Gives Away
+### Can somebody change data with a plain link?
 
-A finding means that anybody who can reach the port can:
+Not on the version we tried. A query sent as a GET request can only read. A POST request can change data, and a stranger can send either.
 
-- Read the names of every database, table and column
-- Read the data in them, unless the default user is restricted
-- Change or delete data, if the default user may write
+### Why did my app stop connecting after I set a password?
 
-An empty list is not proof that a server is safe. It says this one check did not get in.
+It was probably using `default` with no password. That tells you the server was open. Give the app its own user as shown above.
 
----
+## Keep it from coming back
 
-## Defense & Remediation
+Settings like these slip back in when somebody, or a coding agent, edits a Docker file to make an error go away. [Bravos](https://www.bugb.io/bravos) works inside Claude Code, Codex and Cursor. It writes down that this database must ask for a password, right beside the code, and tests that on your own machine when things change. If your customers share one ClickHouse, the next thing to check is [whether one customer can see another customer's data](https://www.bugb.io/solutions/tenant-isolation-testing).
 
-### Secure Configuration
+## How we tested
 
-#### Step 1: Set a Password for Default User
-
-Edit `/etc/clickhouse-server/users.xml`:
-
-```xml
-<!-- SECURE: Configure password for default user -->
-<yandex>
- <users>
- <default>
- <!-- Set a strong password -->
- <password>YourStrongPasswordHere</password>
- 
- <!-- Or use SHA256 hash -->
- <password_sha256_hex>hash_of_your_password</password_sha256_hex>
- 
- <!-- Restrict to localhost only -->
- <networks>
- <ip>127.0.0.1/8</ip>
- <ip>::1</ip>
- </networks>
- 
- <profile>default</profile>
- <quota>default</quota>
- </default>
- </users>
-</yandex>
-```
-
-#### Step 2: Create Dedicated Users with Strong Auth
-
-```xml
-<users>
- <!-- Application user with limited permissions -->
- <app_user>
- <password_sha256_hex>...</password_sha256_hex>
- <networks>
- <ip>10.0.0.0/8</ip> <!-- Private network only -->
- </networks>
- <profile>readonly</profile>
- <quota>default</quota>
- <!-- Read-only access -->
- <access_management>0</access_management>
- </app_user>
-</users>
-```
-
-#### Step 3: Restrict Network Access
-
-Edit `/etc/clickhouse-server/config.xml`:
-
-```xml
-<!-- SECURE: Listen only on specific interfaces -->
-<yandex>
- <!-- Bind to localhost only -->
- <listen_host>127.0.0.1</listen_host>
- <listen_host>::1</listen_host>
- 
- <!-- Or bind to specific private IP -->
- <!-- <listen_host>10.0.1.100</listen_host> -->
- 
- <!-- Enable TLS for external access -->
- <https_port>8443</https_port>
-</yandex>
-```
-
-#### Step 4: Enable TLS/SSL
-
-```xml
-<openSSL>
- <server>
- <certificateFile>/etc/clickhouse-server/server.crt</certificateFile>
- <privateKeyFile>/etc/clickhouse-server/server.key</privateKeyFile>
- <dhParamsFile>/etc/clickhouse-server/dhparam.pem</dhParamsFile>
- <verificationMode>relaxed</verificationMode>
- <loadDefaultCAFile>true</loadDefaultCAFile>
- <cacheSessions>true</cacheSessions>
- <disableProtocols>sslv2,sslv3</disableProtocols>
- <preferServerCiphers>true</preferServerCiphers>
- </server>
-</openSSL>
-```
-
-### Defense Checklist
-
-**Authentication:**
-- Set passwords for all users
-- Use SHA256 password hashes
-- Implement X.509 certificate auth for production
-- Disable default user or set strong password
-
-**Network Security:**
-- Bind to localhost or private IPs only
-- Use firewall rules to restrict access
-- Enable TLS/SSL on port 8443
-- Disable insecure HTTP port 8123
-
-**Access Control:**
-- Create role-based users with minimal privileges
-- Implement IP whitelisting
-- Use read-only profiles for analytics users
-- Enable query logging and auditing
-
-**Monitoring:**
-- Log all authentication attempts
-- Alert on failed login attempts
-- Monitor for suspicious query patterns
-- Track database access from unexpected IPs
-
-### Verification Commands
-
-After remediation, verify security:
-
-```bash
-# Test 1: Unauthenticated query should fail
-curl 'http://localhost:8123/?query=SELECT 1'
-# Expected: Code: 516. DB::Exception: Authentication failed
-
-# Test 2: With credentials should succeed
-curl -H 'X-ClickHouse-User: myuser' \
- -H 'X-ClickHouse-Key: mypassword' \
- 'http://localhost:8123/?query=SELECT 1'
-# Expected: 1
-
-# Test 3: External access should be blocked
-curl 'http://external-ip:8123/ping'
-# Expected: Connection refused or timeout
-```
-
----
-
-## Extending the Template
-
-### Adding Custom Query Tests
-
-```python
-# Add custom SQL queries to test
-custom_queries = [
- "SELECT version()",
- "SELECT name FROM system.databases",
- "SELECT name, engine FROM system.tables LIMIT 5",
-]
-
-for query in custom_queries:
- success, status, data, headers = test_unauthenticated_query(base_url, query)
- if success:
- findings.append({"query": query, "result": data})
-```
-
-### Testing Alternative Authentication Methods
-
-```python
-def test_with_headers(base_url, user, password):
- """Test with X-ClickHouse-User and X-ClickHouse-Key headers."""
- req = Request(f"{base_url}/?query=SELECT 1")
- req.add_header('X-ClickHouse-User', user)
- req.add_header('X-ClickHouse-Key', password)
- # ...
-```
-
-### Supporting Additional Ports
-
-```python
-# Test multiple common ClickHouse ports
-ports = [8123, 8443, 9000, 9009, 9363]
-for port in ports:
- finding = detect_auth_bypass(host, port)
- if finding:
- findings.append(finding)
-```
-
-### Integration with CI/CD
-
-```yaml
-# GitHub Actions example
-- name: ClickHouse Security Scan
- run: |
- cxg scan \
- --scope ${{ secrets.CLICKHOUSE_HOST }} \
- --ports 8123 \
- --templates clickhouse-auth-bypass.py \
- --output-format sarif \
- --output clickhouse-results.sarif
-```
-
----
-
-## References
-
-### Official Documentation
-
-1. [ClickHouse HTTP Interface](https://clickhouse.com/docs/interfaces/http)
-2. [ClickHouse Access Control and Account Management](https://clickhouse.com/docs/concepts/features/security/access-rights)
-3. [ClickHouse Network Configuration](https://altinitydb.medium.com/locking-down-clickhouse-networking)
-
-### Security Research
-
-1. ClickHouse MCP Unauthorized Access (Issue #68, 2025)
-2. JFrog Security: 7 RCE and DoS Vulnerabilities in ClickHouse (2021)
-3. Wiz Security: Securing Cloud Databases with ClickHouse (2025)
-
-### CVE Database
-
-| CVE | Component | Description |
-|-----|-----------|-------------|
-| CVE-2021-42387 | LZ4 codec | Heap out-of-bounds read |
-| CVE-2021-42388 | LZ4 codec | Heap out-of-bounds read |
-| CVE-2021-42389 | Delta codec | Divide by zero |
-| CVE-2023-44487 | HTTP/2 | Rapid reset attack |
-| CVE-2024-22412 | Query cache | Improper authorization |
-
-### Additional Resources
-
-- [Building Single Page Apps with ClickHouse](https://clickhouse.com/blog/building-single-page-applications-with-clickhouse-and-http)
-- [FOFA Cyber Threat Intelligence](https://en.fofa.info)
-- [CWE-306: Missing Authentication for Critical Function](https://cwe.mitre.org/data/definitions/306.html)
-
----
-
+We ran ClickHouse 26.12.6.9 from the official image on our own machine on 24 December 2026, and made every request on a private test network. We did not test ClickHouse Cloud, which manages these settings for you.
