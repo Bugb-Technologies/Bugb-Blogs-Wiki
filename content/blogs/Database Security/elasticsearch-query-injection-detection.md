@@ -43,17 +43,17 @@ A server can have a strong password and still answer an injected query, because 
 
 ## What leaked when we tried it
 
-We put four records in one index. Two belong to a customer called acme and two to a customer called globex. Then we wrote the same search page in several ways. Each one is meant to show acme only its own records.
+We put four records in one index. Two belong to a customer called acme and two to a customer called globex. Then we wrote the same search page in several ways. Each one is meant to show acme only its own records, so a leak here means acme saw globex's.
 
-| How the query was built | Did acme see globex's records? |
+| How the query was built | Did it leak? |
 |---|---|
 | Text pasted into a JSON string, which the app then parses | **Yes, all of them** |
 | The browser sends the whole request body | **Yes, all of them** |
-| The browser sends the body and the app replaces only the `query` part | **Yes, through an aggregation** |
+| The browser sends the body and the app replaces only the `query` part | **Yes, all of them** |
 | Customer filter and text side by side in one `query_string`, joined by a space | **Yes, all of them** |
 | Text pasted into an ES\|QL query | **Yes, all of them** |
-| Text pasted into a JSON string and sent as it is | No, but the visitor can still change the query |
-| `query_string` for the text, customer filter kept apart | No, but hidden fields can be searched |
+| Text pasted into a JSON string and sent as it is | No, but the query can be changed |
+| `query_string` for the text, customer filter kept apart | No, but it can search hidden fields |
 | `match` for the text, customer filter kept apart | **No** |
 | `simple_query_string` for the text, customer filter kept apart | **No** |
 
