@@ -419,7 +419,7 @@ Docker logs confirmed the template's behaviour at every phase:
 [vuln-server] Deserialized: java.lang.Long ← Object accepted
 ```
 
-### Zero False Positives Verification
+### Checks Against Non-Java Ports
 
 | Non-Java Port | Result |
 |---------------|--------|

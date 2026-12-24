@@ -181,7 +181,7 @@ CERT-X-GEN uses Python's `urllib` and `json` libraries to construct and execute 
 ### Key Advantages
 
 1. **Actual Exploitation**: We don't guess—we execute real injections
-2. **Zero False Positives**: If the injection works, it's vulnerable
+2. **Confirms Before It Reports**: A finding means the injected query ran
 3. **Evidence Collection**: Captures working exploit payloads
 4. **Multi-Vector Testing**: Query DSL, scripts, aggregations, templates
 5. **Severity Classification**: Critical for RCE, High for data access
@@ -522,8 +522,7 @@ The template was tested against live Elasticsearch instances discovered via FOFA
 ### **Success Metrics**
 - **Detection Rate**: 60% (3/5 targets accessible)
 - **Critical Findings**: 2 instances with script execution enabled
-- **Zero False Positives**: All detections verified
-- **Version Fingerprinting**: 100% accuracy on accessible targets
+- **Version Fingerprinting**: Version read on all 3 accessible targets
 
 ### **Critical Vulnerabilities Found**
 1. **Script Field Injection (2 targets)**
@@ -558,7 +557,6 @@ Vulnerable Targets: 2 (40%)
 Script Injection Vulns: 2 (CRITICAL)
 Query Injection Vulns: 2 (HIGH)
 API Exposure Only: 1 (MEDIUM)
-False Positives: 0 (0%)
 ```
 
 ### **Template Effectiveness**

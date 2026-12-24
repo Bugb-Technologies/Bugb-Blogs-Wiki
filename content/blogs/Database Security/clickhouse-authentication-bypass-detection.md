@@ -192,7 +192,7 @@ CERT-X-GEN uses Python's `urllib` and custom parsing to perform actual database 
 ### Key Advantages
 
 1. **Actual Query Execution**: We execute real SQL queries to verify access
-2. **Zero False Positives**: If queries execute, it's vulnerable
+2. **Confirms Before It Reports**: A finding means the server ran our query without a password
 3. **Severity Classification**: Distinguishes between query access and data access
 4. **Graceful Error Handling**: Properly handles timeouts, network errors, auth errors
 5. **Multi-Protocol Testing**: Tests both HTTP and HTTPS automatically
@@ -447,7 +447,7 @@ The template was tested against live ClickHouse instances discovered via FOFA in
 1. **Service Detection**: All 5 targets correctly identified as ClickHouse
 2. **Authentication Testing**: Successfully distinguished authenticated vs. unauthenticated
 3. **System Table Access**: Verified full database access on vulnerable instance
-4. **Zero False Positives**: No false alarms on secured instances
+4. **Secured Instances**: None of the four was flagged
 5. **Graceful Failure**: Handled timeouts and network errors appropriately
 
 ### Vulnerable Instance Deep Dive (118.25.14.157)

@@ -156,7 +156,7 @@ The Go template uses `net/http` with a custom TLS transport (skipping self-signe
 2. **TLS Aware**: Handles self-signed certificates common in internal clusters
 3. **Context Rich**: Captures pod counts and namespaces as evidence
 4. **Dual Port**: Checks both the full API (10250) and read-only API (10255)
-5. **Zero False Positives**: Only CRITICAL/HIGH when HTTP 200 is confirmed
+5. **Confirms Before It Reports**: CRITICAL or HIGH only when the API answers with HTTP 200
 
 ---
 
@@ -377,7 +377,7 @@ The template was tested against 5 live Kubernetes nodes discovered via FOFA quer
 
 **Key Findings:**
 - The one responding target (`44.244.105.48`, Portland US) correctly returned `INFO: Properly Secured` — authentication was enforced
-- 4 unreachable targets produced zero errors, zero false positives, and zero crashes
+- 4 unreachable targets produced no errors, no findings, and no crashes
 - Template correctly differentiates secured (401/403) from vulnerable (200) nodes
 - Concurrent execution across all 5 targets completed within 30s timeout budget
 

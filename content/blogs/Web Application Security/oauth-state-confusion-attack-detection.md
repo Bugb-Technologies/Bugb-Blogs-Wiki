@@ -208,7 +208,7 @@ CERT-X-GEN uses Python to perform comprehensive OAuth security analysis, trackin
 2. **Entropy Analysis**: Calculates actual randomness of state values
 3. **Static Detection**: Compares states across multiple requests
 4. **Provider Recognition**: Identifies Google, GitHub, Facebook, etc.
-5. **Zero False Positives**: Evidence-based vulnerability classification
+5. **Evidence With Each Finding**: Every result lists the OAuth endpoints it was based on
 
 ---
 
@@ -477,7 +477,6 @@ The template was tested against live OAuth implementations discovered via FOFA:
 - GitLab instances properly implement OAuth state parameters
 - JupyterHub and Redash instances were found with **missing state parameters**
 - Template correctly identifies both vulnerable and secure implementations
-- Zero false positives across all tested targets
 
 ### Sample Critical Finding
 
