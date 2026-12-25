@@ -20,6 +20,8 @@ It is a cousin of the architecture decision record that many teams already keep.
 
 Below are six examples. The companies are made up. Where we built the mistake and tested it ourselves, we say so and link to it.
 
+![One approved page leads to three moments. The agent reads it before the edit, the change is compared with it at the pull request, and a test tries the forbidden thing on the running app.](https://www.bugb.io/images/blog/one-page-three-moments.png "You write the page once. It is used at three moments.")
+
 ## 1. The export button
 
 **Always.** A person exports records from their own company only.
