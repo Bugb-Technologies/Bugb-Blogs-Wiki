@@ -53,6 +53,8 @@ const allowed = v => !String(v.DriverOpts?.device ?? "").startsWith("/")
 
 This one refuses all three dangerous requests and still allows ordinary storage. It is not perfect either. It is only better, because it is closer to the thing we care about. The strongest version turns the question around and lists the few kinds of request that are allowed, so that anything new is refused until somebody thinks about it.
 
+![Two requests side by side. The one that says type bind is stopped by the check. The one that says type none and o bind passes the check, and Docker opens the files of the server.](https://www.bugb.io/images/blog/check-knew-one-wording.png "The check knew one wording. Docker understands both.")
+
 ## Why reviews miss it
 
 Three reasons, and none of them is that people are careless.
