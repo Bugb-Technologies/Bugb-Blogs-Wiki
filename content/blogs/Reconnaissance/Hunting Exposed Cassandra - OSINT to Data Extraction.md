@@ -2,7 +2,7 @@
 title: "Hunting Exposed Cassandra: From OSINT Discovery to Data Extraction"
 slug: "hunting-exposed-cassandra-osint-discovery-data-extraction"
 date: "2025-06-12"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Master the art of discovering and accessing misconfigured Cassandra databases through OSINT platforms like Censys, Shodan, and FOFA, then learn safe data extraction techniques using cqlsh."
 category: "reconnaissance"

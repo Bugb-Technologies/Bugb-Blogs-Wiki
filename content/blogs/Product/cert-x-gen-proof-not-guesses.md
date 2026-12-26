@@ -3,7 +3,7 @@ title: "Cert-X-Gen: Proof, Not Guesses"
 slug: "cert-x-gen-proof-not-guesses"
 date: "2026-10-14"
 author: "Shahid Parvez Hakim"
-authorTitle: "Founder & CEO, BugB Technologies"
+authorTitle: "Founder & CEO, Bugb Technologies"
 excerpt: "A suspicious pattern is not a confirmed vulnerability. Cert-X-Gen tests a running app and confirms a threat only when the application's own behavior provides observed proof."
 category: "company"
 image: "https://e5bnabdufegbkfuq.public.blob.vercel-storage.com/blogs/cxg-intro/cover.png"
@@ -19,7 +19,7 @@ A security tool tells you there is a problem. Your first question should be simp
 
 Not what might happen. Not what usually happens in similar software. Not what a test template expected to find.
 
-Cert-X-Gen, or **cxg**, is BugB's open-source pentest probe tool. It tests a running application through live probes and real browser automation. Its rule is strict: a threat is confirmed only when the app's own behavior demonstrates it.
+Cert-X-Gen, or **cxg**, is Bugb's open-source pentest probe tool. It tests a running application through live probes and real browser automation. Its rule is strict: a threat is confirmed only when the app's own behavior demonstrates it.
 
 The proof must be observed by the testing engine. A guess does not become a finding because it sounds convincing.
 

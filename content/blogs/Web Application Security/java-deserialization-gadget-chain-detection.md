@@ -2,7 +2,7 @@
 title: "Java Deserialization Gadget Chain Detection with CERT-X-GEN"
 slug: "java-deserialization-gadget-chain-detection"
 date: "2026-03-04"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Detect unsafe Java deserialization endpoints by probing for known gadget chains."
 category: "web-application-security"

@@ -2,7 +2,7 @@
 title: "MongoDB Injection Deep Assessment: From NoSQL Injection to Data Exfiltration"
 slug: "mongodb-injection-deep-assessment"
 date: "2026-03-04"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Detect MongoDB injection through operator injection JavaScript execution and aggregation abuse."
 category: "database-security"

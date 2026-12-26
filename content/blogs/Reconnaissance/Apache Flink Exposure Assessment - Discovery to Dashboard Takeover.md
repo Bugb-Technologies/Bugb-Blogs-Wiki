@@ -2,7 +2,7 @@
 title: "Apache Flink Exposure Assessment: From Discovery to Dashboard Takeover"
 slug: "apache-flink-exposure-assessment-discovery-dashboard-takeover"
 date: "2025-06-12"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Comprehensive guide to discovering and assessing exposed Apache Flink clusters through OSINT platforms, exploring security misconfigurations in streaming analytics infrastructure."
 category: "reconnaissance"

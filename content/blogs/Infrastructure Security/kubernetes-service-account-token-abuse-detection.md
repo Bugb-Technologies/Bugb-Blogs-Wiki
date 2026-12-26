@@ -2,7 +2,7 @@
 title: "Kubernetes Service Account Token Abuse Detection"
 slug: "kubernetes-service-account-token-abuse-detection"
 date: "2026-03-04"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Detect Kubernetes service account token misuse from over-privileged tokens to leaked credentials."
 category: "infrastructure-security"

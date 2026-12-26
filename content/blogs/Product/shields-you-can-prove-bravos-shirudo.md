@@ -3,7 +3,7 @@ title: "Shields You Can Prove: Driving Shirudo With Validated Context"
 slug: "shields-you-can-prove-bravos-shirudo"
 date: "2026-11-28"
 author: "Animesh Srivastava"
-authorTitle: "CTO, BugB Technologies"
+authorTitle: "CTO, Bugb Technologies"
 excerpt: "Cisco and OpenAI released Shirudo, kernel-level shields that block a live exploit while you patch. We drove it with Bravos on a general-purpose model and tested each shield by running the exploit, shield on against shield off."
 category: "company"
 image: "https://e5bnabdufegbkfuq.public.blob.vercel-storage.com/blogs/shields-you-can-prove-bravos-shirudo/cover.png"
@@ -17,7 +17,7 @@ There is a hard window in every security program: the gap between a vulnerabilit
 
 **Shirudo is a new open-source runtime from Cisco and OpenAI that narrows that window.** It lets an engineer, or an agent, load a signed BPF "upatch": a small kernel-level mitigation that blocks a vulnerable path with no reboot, meant to be retired once the permanent fix ships. Shirudo signs the upatch, records its load state in the TPM, and lets you verify that evidence offline.
 
-**[Bravos](https://www.bugb.io/bravos) is BugB's proof-led security stack.** It confirms a finding by running the real exploit, not by reading code and guessing. That makes it a natural partner for Shirudo, because a shield is only as good as the context behind it, and Bravos produces context that has already been proven.
+**[Bravos](https://www.bugb.io/bravos) is Bugb's proof-led security stack.** It confirms a finding by running the real exploit, not by reading code and guessing. That makes it a natural partner for Shirudo, because a shield is only as good as the context behind it, and Bravos produces context that has already been proven.
 
 This is a write-up of an independent proof of concept, where an agent used Bravos's confirmed findings to author and test Shirudo shields against VAMPI, a deliberately vulnerable API. It ran entirely on general-purpose models, with no security-specific fine-tuning. It is not a partnership with, or an endorsement by, Cisco or OpenAI.
 

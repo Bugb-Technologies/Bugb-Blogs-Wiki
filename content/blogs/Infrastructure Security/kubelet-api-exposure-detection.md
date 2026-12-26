@@ -2,7 +2,7 @@
 title: "Kubelet API Exposure: Node-Level Container Access Detection"
 slug: "kubelet-api-exposure-detection"
 date: "2026-03-04"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Detect exposed Kubelet APIs allowing unauthenticated node-level container operations."
 category: "infrastructure-security"

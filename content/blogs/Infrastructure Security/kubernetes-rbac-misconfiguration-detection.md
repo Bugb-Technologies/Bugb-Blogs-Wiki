@@ -2,7 +2,7 @@
 title: "Kubernetes RBAC Misconfiguration: Privilege Escalation Path Detection"
 slug: "kubernetes-rbac-misconfiguration-detection"
 date: "2026-03-04"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Detect dangerous Kubernetes RBAC misconfigurations and privilege escalation paths."
 category: "infrastructure-security"

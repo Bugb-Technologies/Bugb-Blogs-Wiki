@@ -2,7 +2,7 @@
 title: "The AI Revolution in Cybersecurity: Transforming Defense and Offense"
 slug: "ai-revolution-cybersecurity-transforming-defense-offense"
 date: "2025-06-12"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Explore how artificial intelligence is fundamentally reshaping cybersecurity, from autonomous defense systems to AI-powered attacks, and what this means for the future of digital security."
 category: "ai-security"

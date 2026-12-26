@@ -2,7 +2,7 @@
 title: "Digital Forensics and Incident Response: Advanced Threat Hunting and Evidence Analysis"
 slug: "digital-forensics-incident-response-advanced-threat-hunting-evidence-analysis"
 date: "2025-06-12"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Comprehensive guide to modern digital forensics and incident response, covering memory analysis, network forensics, threat hunting methodologies, and advanced evidence collection techniques for sophisticated cyber attacks."
 category: "digital-forensics"

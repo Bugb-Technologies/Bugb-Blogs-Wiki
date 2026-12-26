@@ -2,7 +2,7 @@
 title: "OAuth 2.0 State Parameter Confusion Attack Detection"
 slug: "oauth-state-confusion-attack-detection"
 date: "2026-03-04"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Detect OAuth 2.0 implementations vulnerable to state parameter confusion and CSRF attacks."
 category: "web-application-security"

@@ -2,7 +2,7 @@
 title: "The check was on. It knew one way to say the forbidden thing"
 slug: "security-check-that-knew-one-wording"
 date: "2026-12-25"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "A critical hole in Portainer came from a check that worked exactly as written. It looked at how a request was worded, not at what the request would do. Here is how to find the same mistake in your own code."
 category: "research"

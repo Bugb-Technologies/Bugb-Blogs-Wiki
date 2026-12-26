@@ -2,7 +2,7 @@
 title: "Container Escape to Cloud Takeover: Advanced Kubernetes Security Assessment"
 slug: "container-escape-cloud-takeover-kubernetes-security-assessment"
 date: "2025-06-12"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Deep dive into container security vulnerabilities, from Docker misconfigurations to Kubernetes cluster compromise, exploring escape techniques and cloud privilege escalation paths."
 category: "infrastructure-security"

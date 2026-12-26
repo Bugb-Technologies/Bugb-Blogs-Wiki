@@ -2,7 +2,7 @@
 title: "Redis Cluster Takeover Detection: Protocol Abuse and Slot Manipulation"
 slug: "redis-cluster-takeover-detection"
 date: "2026-03-04"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Detect Redis Cluster instances vulnerable to topology manipulation through CLUSTER commands."
 category: "database-security"

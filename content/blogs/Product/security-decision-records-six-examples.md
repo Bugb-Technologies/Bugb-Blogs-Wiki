@@ -2,7 +2,7 @@
 title: "Six decisions your team made and nobody wrote down"
 slug: "security-decision-records-six-examples"
 date: "2026-12-25"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "What a security decision record looks like in real life. Six examples with the rule, the change that breaks it, and the test that proves it still holds."
 category: "company"
