@@ -149,12 +149,7 @@ Four of the five are rows that ask for a document. ASVS 5 has 31 of these across
 
 It is tempting to leave them for last, as paperwork. They come first. Take 8.2.2, open only the records you may see. We cannot write that test until somebody says whether a manager may read the invoices of another team. No scanner knows, and neither does your coding agent. It will pick an answer, quietly.
 
-```mermaid
-flowchart LR
-  P["8.1.1 A person decides:<br/>managers read their own team only"] --> T["8.2.2 The test:<br/>ask for another team's invoice"]
-  P --> R["The next developer or agent<br/>reads it before the change"]
-  T --> E["A dated result<br/>on every change"]
-```
+![A person decides that managers read their own team only, requirement 8.1.1. The test for 8.2.2 asks for the invoice of another team, and the next developer or agent reads the decision before a change. The test leaves a dated result on every change.](https://www.bugb.io/images/blog/owasp-asvs-5-as-running-tests-one-decision.png "The decision comes first, and two readers use it.")
 
 So write the sentence, put it beside the code, and let the test carry its number. We keep ours as [security decision records](https://www.bugb.io/bravos/security-decision-records), and a text file works too.
 
