@@ -51,7 +51,7 @@ So the careful question before `git push` protects you from one of the two agent
 
 ![Claude Code's files allow npm test, git log, git diff, rg, gh api and curl, and ask before git push. Codex's file allows any command inside its sandbox, any website, and never asks.](https://www.bugb.io/images/blog/what-can-your-coding-agent-reach-two-agents.png "Each agent reads its own file. A rule in one says nothing to the other.")
 
-In fairness to Codex, its defaults are stricter than this. [Its documentation](https://learn.chatgpt.com/docs/agent-approvals-security) says the network is off unless you turn it on, and that a project's own configuration is skipped until you trust the folder. Two lines in a shared file undid the first part for the whole team.
+In fairness to Codex, its defaults are stricter than this. [Its documentation](https://learn.chatgpt.com/docs/agent-approvals-security) says the network is off unless you turn it on, and that a folder marked as untrusted does not get to use its own configuration. Two lines in a shared file undid the first part for the whole team.
 
 ## The surprise was git log
 
