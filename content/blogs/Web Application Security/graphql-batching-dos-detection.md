@@ -2,7 +2,7 @@
 title: "GraphQL Batching Denial-of-Service Detection"
 slug: "graphql-batching-dos-detection"
 date: "2026-03-04"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Detect GraphQL endpoints vulnerable to batching denial-of-service attacks."
 category: "web-application-security"

@@ -2,7 +2,7 @@
 title: "Server-Side Template Injection Engine Fingerprinting"
 slug: "ssti-engine-fingerprinting-detection"
 date: "2026-03-04"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Detect and fingerprint SSTI vulnerabilities across Jinja2 Twig Freemarker Velocity and more."
 category: "web-application-security"

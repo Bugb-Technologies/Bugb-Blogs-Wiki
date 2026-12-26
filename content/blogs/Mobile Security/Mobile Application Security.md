@@ -2,7 +2,7 @@
 title: "Mobile Application Security: From Static Analysis to Runtime Exploitation"
 slug: "mobile-application-security-static-analysis-runtime-exploitation"
 date: "2025-06-12"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Comprehensive guide to mobile application security testing across Android and iOS platforms, covering static analysis, dynamic testing, runtime manipulation, and advanced exploitation techniques."
 category: "mobile-security"

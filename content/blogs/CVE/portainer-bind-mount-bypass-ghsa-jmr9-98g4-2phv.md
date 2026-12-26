@@ -3,7 +3,7 @@ title: "Portainer Bind-Mount Bypass (GHSA-jmr9-98g4-2phv): A Command-by-Command 
 slug: "portainer-bind-mount-bypass-ghsa-jmr9-98g4-2phv"
 date: "2026-10-14"
 author: "Shahid Parvez Hakim"
-authorTitle: "Founder & CEO, BugB Technologies"
+authorTitle: "Founder & CEO, Bugb Technologies"
 excerpt: "How a non-admin Portainer user could mount the host filesystem by wording a volume request a way the restriction check did not recognise — and exactly how Bravos found and proved it, step by step."
 category: "research"
 image: "https://e5bnabdufegbkfuq.public.blob.vercel-storage.com/blogs/portainer-bindmount/cover.png"

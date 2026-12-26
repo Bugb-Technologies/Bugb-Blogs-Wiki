@@ -2,7 +2,7 @@
 title: "Beyond OWASP: Advanced Web Application Security Assessment in 2025"
 slug: "beyond-owasp-advanced-web-application-security-assessment-2025"
 date: "2025-06-12"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Comprehensive guide to modern web application security testing, covering GraphQL injection, JWT manipulation, WebAssembly exploitation, and emerging attack vectors beyond traditional OWASP methodologies."
 category: "web-security"

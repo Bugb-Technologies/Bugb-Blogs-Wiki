@@ -2,7 +2,7 @@
 title: "JWT Algorithm Confusion Attack Detection: Forging Tokens with Public Keys"
 slug: "jwt-algorithm-confusion-attack-detection"
 date: "2026-03-04"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Detect JWT algorithm confusion where switching RS256 to HS256 allows forging tokens with the public key."
 category: "web-application-security"

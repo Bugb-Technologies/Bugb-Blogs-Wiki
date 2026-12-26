@@ -2,7 +2,7 @@
 title: "Region-Based Attack Surface Mapping with CIDR"
 slug: "region-based-attack-surface-mapping"
 date: "2025-04-27"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Discover how detailed CIDR-to-region mapping transforms port scanning into geographically informed attack surface intelligence—complete with comprehensive tables, sample mappings, and best practices."
 category: "research"

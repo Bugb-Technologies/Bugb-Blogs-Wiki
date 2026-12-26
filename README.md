@@ -1,6 +1,6 @@
-# BugB Blog Contributions
+# Bugb Blog Contributions
 
-Welcome to the BugB blog repository! This is where the community can contribute blog posts to be featured on our website.
+Welcome to the Bugb blog repository! This is where the community can contribute blog posts to be featured on our website.
 
 ## How to Contribute
 

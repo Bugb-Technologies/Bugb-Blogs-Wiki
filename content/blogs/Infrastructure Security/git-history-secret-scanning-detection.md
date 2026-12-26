@@ -2,7 +2,7 @@
 title: "Git History Secret Scanning: Detecting Leaked Credentials in Repositories"
 slug: "git-history-secret-scanning-detection"
 date: "2026-03-04"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Scan Git repository history for leaked API keys tokens and credentials."
 category: "infrastructure-security"

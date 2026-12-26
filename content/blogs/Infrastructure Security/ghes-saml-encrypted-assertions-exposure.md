@@ -2,7 +2,7 @@
 title: "GitHub Enterprise SAML Encrypted Assertions Exposure Assessment"
 slug: "ghes-saml-encrypted-assertions-exposure"
 date: "2026-03-04"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Assess GitHub Enterprise Server for SAML encrypted assertion misconfiguration (CVE-2024-4985)."
 category: "infrastructure-security"

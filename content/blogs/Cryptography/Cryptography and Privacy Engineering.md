@@ -2,7 +2,7 @@
 title: "Cryptography and Privacy Engineering: From Zero-Knowledge to Post-Quantum Security"
 slug: "cryptography-privacy-engineering-zero-knowledge-post-quantum-security"
 date: "2025-06-12"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Advanced cryptographic concepts and privacy-preserving technologies, covering zero-knowledge proofs, homomorphic encryption, post-quantum cryptography, and practical privacy engineering implementations."
 category: "cryptography-privacy"

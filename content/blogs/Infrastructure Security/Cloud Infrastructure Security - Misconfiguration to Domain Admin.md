@@ -2,7 +2,7 @@
 title: "Cloud Infrastructure Security: From Misconfiguration to Domain Admin"
 slug: "cloud-infrastructure-security-misconfiguration-domain-admin"
 date: "2025-06-12"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Comprehensive guide to identifying and exploiting cloud infrastructure misconfigurations across AWS, Azure, and GCP, demonstrating complete compromise through privilege escalation chains."
 category: "infrastructure-security"

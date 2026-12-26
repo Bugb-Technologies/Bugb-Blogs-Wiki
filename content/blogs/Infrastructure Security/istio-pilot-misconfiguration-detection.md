@@ -2,7 +2,7 @@
 title: "Istio Pilot Misconfiguration: Service Mesh Control Plane Exposure"
 slug: "istio-pilot-misconfiguration-detection"
 date: "2026-03-04"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Detect exposed Istio Pilot control plane endpoints that leak service mesh configuration."
 category: "infrastructure-security"

@@ -2,7 +2,7 @@
 title: "Network Security and Lateral Movement: Advanced Post-Exploitation Techniques"
 slug: "network-security-lateral-movement-advanced-post-exploitation-techniques"
 date: "2025-06-12"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Comprehensive guide to network security assessment and lateral movement techniques, covering advanced network reconnaissance, privilege escalation, and persistence mechanisms across modern enterprise environments."
 category: "network-security"

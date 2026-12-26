@@ -2,7 +2,7 @@
 title: "OAuth 2.0 State Parameter Security Audit Guide"
 slug: "oauth-state-parameter-security-audit"
 date: "2026-03-04"
-author: "BugB Security Team"
+author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Audit OAuth 2.0 state parameter implementations for entropy binding and replay protection."
 category: "web-application-security"
