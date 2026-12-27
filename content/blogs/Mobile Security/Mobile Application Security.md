@@ -1674,4 +1674,6 @@ def generate_mobile_security_report(analysis_results, app_path):
 
 This comprehensive mobile security assessment framework covers both Android and iOS platforms with practical tools and techniques for identifying security vulnerabilities. The framework includes static analysis, dynamic testing capabilities, and cross-platform security assessment methodologies.
 
-Would you like me to continue with the remaining 3 blogs covering Network Security & Lateral Movement, Cryptography & Privacy Engineering, and Digital Forensics & Incident Response?
+## Where to go next
+
+Most mobile holes that cost money are on the server the app talks to. [Tenant isolation testing](https://www.bugb.io/solutions/tenant-isolation-testing) shows how to try them with two accounts. If you would rather have people test the API behind your app, see [our penetration testing service](https://www.bugb.io/penetration-testing).

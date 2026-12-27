@@ -370,6 +370,10 @@ state = secrets.token_hex(4) # Only 32 bits
 
 ---
 
+## Where to go next
+
+For the attack this value protects against, read [OAuth state confusion](https://www.bugb.io/blogs/oauth-state-confusion-attack-detection). To make sure an audit like this never says yes by accident, read [the security test that passes when the server is off](https://www.bugb.io/blogs/the-security-test-that-passes-when-the-server-is-off).
+
 ## References
 
 ### Standards & Specifications

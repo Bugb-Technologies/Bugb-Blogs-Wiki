@@ -583,6 +583,10 @@ The `java.lang.Long(0L)` probe is the most conservative possible object — a pr
 
 ---
 
+## Where to go next
+
+Having the library is not the same as being open to the attack. [Reachable is not the same as exploitable](https://www.bugb.io/blogs/reachable-is-not-the-same-as-exploitable) shows the difference with one library and five apps. Bravos shows [which findings outside input can really reach](https://www.bugb.io/bravos/sast).
+
 ## References
 
 ### Key CVEs

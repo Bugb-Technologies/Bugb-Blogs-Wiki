@@ -162,8 +162,12 @@ The restriction inspected the **shape** of the request — "is this spelled like
 - On the 2.39.x LTS line, follow the advisory's workarounds until a fixed release is available.
 - The engineering lesson is reusable: **validate what a request does, not how it is worded.** If a control recognises one exact request shape, enumerate the other shapes the backend accepts for the same effect.
 
+## Where to go next
+
+The same mistake can hide in any app that checks how a request is worded. [The check that knew one wording](https://www.bugb.io/blogs/security-check-that-knew-one-wording) shows how to look for it in your own code, and [three holes in Portainer](https://www.bugb.io/blogs/three-portainer-advisories-one-lesson) puts all three advisories side by side. Bravos keeps a test like this one and [runs it on every version](https://www.bugb.io/bravos/pentests).
+
 ## References
 
 - Advisory: [GHSA-jmr9-98g4-2phv](https://github.com/portainer/portainer/security/advisories/GHSA-jmr9-98g4-2phv)
-- Companion case study: [Two Portainer Advisories, found with Bravos](https://bugb.io/resources/case-studies/portainer-ssrf-bindmount)
+- Companion case study: [Two Portainer Advisories, found with Bravos](https://www.bugb.io/resources/case-studies/portainer-ssrf-bindmount)
 - GuardLink and Cert-X-Gen are open source; Bravos orchestrates them.

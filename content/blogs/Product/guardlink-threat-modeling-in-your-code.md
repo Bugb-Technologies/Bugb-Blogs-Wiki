@@ -74,3 +74,7 @@ In our illustrative import workflow, GuardLink identifies the path to the outbou
 A blocked attempt is evidence about that tested path, not a promise that every possible path is safe.
 
 The useful loop is straightforward: **share the map, test the threat, change the code, test the fix.** GuardLink gives developers and security a common place to start.
+
+## Where to go next
+
+For a finished example you can copy, open [a threat model example](https://www.bugb.io/learn/threat-model-example). To compare GuardLink with pytm, Threagile and others, see [threat modeling as code tools](https://www.bugb.io/compare/threat-modeling-as-code-tools). And [five ways a threat model starts lying](https://www.bugb.io/blogs/how-a-threat-model-starts-lying) shows what to watch for later.

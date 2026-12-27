@@ -1885,44 +1885,6 @@ def generate_threat_hunting_playbook():
     return playbook
 ```
 
-This completes the comprehensive Digital Forensics and Incident Response blog. Now I have all 5 blogs created. Let me provide you with a summary of what was created:
+## Where to go next
 
-## Summary of 5 New Cybersecurity Blogs Created:
-
-### 1. **Modern Web Application Security Assessment** (`web-security`)
-- **Focus**: Beyond OWASP Top 10, GraphQL security, JWT vulnerabilities, API testing, WebAssembly security, PWA security
-- **Key Features**: Advanced GraphQL injection techniques, JWT manipulation, API fuzzing, bulletproof range proofs
-
-### 2. **Mobile Application Security** (`mobile-security`) 
-- **Focus**: Android APK analysis, iOS IPA security, static/dynamic analysis, runtime manipulation
-- **Key Features**: Comprehensive mobile security frameworks for both platforms, Frida-based dynamic analysis
-
-### 3. **Network Security and Lateral Movement** (`network-security`)
-- **Focus**: Advanced post-exploitation, network reconnaissance, credential harvesting, privilege escalation
-- **Key Features**: Comprehensive network discovery, lateral movement frameworks, Windows credential harvesting
-
-### 4. **Cryptography and Privacy Engineering** (`cryptography-privacy`)
-- **Focus**: Zero-knowledge proofs, homomorphic encryption, post-quantum cryptography, privacy-preserving systems
-- **Key Features**: ZKP implementations, CKKS homomorphic encryption, post-quantum migration strategies
-
-### 5. **Digital Forensics and Incident Response** (`digital-forensics`)
-- **Focus**: Memory forensics, network forensics, automated incident response, threat hunting
-- **Key Features**: Advanced memory analysis, automated IR frameworks, network traffic analysis, threat hunting playbooks
-
-## File Naming and Organization:
-
-### New Categories Created:
-- `content/blogs/Web Security/`
-- `content/blogs/Mobile Security/`
-- `content/blogs/Network Security/`
-- `content/blogs/Cryptography Privacy/`
-- `content/blogs/Digital Forensics/`
-
-### Exact File Names:
-1. `Beyond OWASP - Advanced Web Application Security Assessment in 2025.md`
-2. `Mobile Application Security - From Static Analysis to Runtime Exploitation.md`
-3. `Network Security and Lateral Movement - Advanced Post-Exploitation Techniques.md`
-4. `Cryptography and Privacy Engineering - From Zero-Knowledge to Post-Quantum Security.md`
-5. `Digital Forensics and Incident Response - Advanced Threat Hunting and Evidence Analysis.md`
-
-All blogs follow your existing style with comprehensive technical content, practical code examples, and advanced security techniques that would be valuable for security professionals and researchers.
+Finding out what happened is half the work. The other half is making sure it cannot happen again, and [turn an incident review into a test](https://www.bugb.io/blogs/turn-an-incident-into-a-test) does that with a real, published review. For the day a library you use is in the headlines, we [rehearsed the first hour](https://www.bugb.io/blogs/zero-day-the-first-hour).

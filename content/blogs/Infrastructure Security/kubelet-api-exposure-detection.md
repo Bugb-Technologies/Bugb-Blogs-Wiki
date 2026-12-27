@@ -478,6 +478,10 @@ if err == nil && resp.StatusCode == 200 {
 
 ---
 
+## Where to go next
+
+With the kubelet closed, look at who may do what inside the cluster. [Risky RBAC rules](https://www.bugb.io/blogs/kubernetes-rbac-misconfiguration-detection) and [service account tokens](https://www.bugb.io/blogs/kubernetes-service-account-token-abuse-detection) are the next two checks. Bravos reads [infrastructure files in the same scan as your code](https://www.bugb.io/bravos/sast).
+
 ## References
 
 ### Official Documentation

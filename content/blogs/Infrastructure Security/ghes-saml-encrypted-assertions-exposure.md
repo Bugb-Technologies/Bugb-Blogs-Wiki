@@ -415,6 +415,10 @@ Such functionality will:
 
 ---
 
+## Where to go next
+
+If you run your own copy of a product, the patch day is yours. [Four ways to hold the door](https://www.bugb.io/blogs/hold-the-door-while-you-wait-for-a-patch) covers the time before you can update. If your customers sign in to your own app with SAML, [test that one customer cannot open another customer's data](https://www.bugb.io/solutions/tenant-isolation-testing).
+
 ## References
 
 ### Official Advisories

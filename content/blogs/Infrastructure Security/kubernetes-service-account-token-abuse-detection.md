@@ -519,6 +519,10 @@ if annotations["eks.amazonaws.com/role-arn"] != "" {
 
 ---
 
+## Where to go next
+
+A stolen token is only as strong as the rules behind it, so read [risky RBAC rules](https://www.bugb.io/blogs/kubernetes-rbac-misconfiguration-detection) next. Coding agents hold tokens too, and [what can your coding agent reach](https://www.bugb.io/blogs/what-can-your-coding-agent-reach) asks the same question about them.
+
 ## References
 
 ### Standards & Frameworks

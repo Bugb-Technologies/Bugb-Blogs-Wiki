@@ -160,8 +160,12 @@ The validator answered "is this a valid URL?" — a question about **form**. The
 - **Restrict what the Portainer server can reach:** block its outbound access to `169.254.169.254` and to internal ranges it has no reason to contact. The new destination controls are off by default and, at the time of the advisory, configurable only in Business Edition — so network-level egress filtering is the dependable control.
 - The reusable lesson: **validate where an address leads, not whether it parses** — and when one helper guards every outbound fetch, fixing that one helper fixes every feature at once.
 
+## Where to go next
+
+If your app fetches an address that a user typed, you have the same door. [Three holes in Portainer](https://www.bugb.io/blogs/three-portainer-advisories-one-lesson) explains the habit that would have closed it, with a table to find the same mistake at home. Bravos keeps a test like this one and [runs it on every version](https://www.bugb.io/bravos/pentests).
+
 ## References
 
 - Advisory: [GHSA-wqqf-pwjh-2hm6](https://github.com/portainer/portainer/security/advisories/GHSA-wqqf-pwjh-2hm6)
-- Companion case study: [Two Portainer Advisories, found with Bravos](https://bugb.io/resources/case-studies/portainer-ssrf-bindmount)
+- Companion case study: [Two Portainer Advisories, found with Bravos](https://www.bugb.io/resources/case-studies/portainer-ssrf-bindmount)
 - GuardLink and Cert-X-Gen are open source; Bravos orchestrates them.

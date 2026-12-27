@@ -721,3 +721,7 @@ cqlsh --protocol-version 4
 ```
 
 This comprehensive guide provides the foundation for professional Cassandra reconnaissance while maintaining ethical and legal standards throughout the process.
+
+## Where to go next
+
+The same questions apply to the other data stores you run. [ClickHouse without a password](https://www.bugb.io/blogs/clickhouse-authentication-bypass-detection) and [Kafka on port 9092](https://www.bugb.io/blogs/pentesting-kafka-9092) are the closest. When the data belongs to many customers, [test that each one sees only their own](https://www.bugb.io/solutions/tenant-isolation-testing).

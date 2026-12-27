@@ -2374,11 +2374,6 @@ def generate_pwa_attack_vectors():
     return attack_vectors
 ```
 
-This completes the first blog on **Modern Web Application Security Assessment**. Would you like me to continue with the remaining 4 blogs covering:
+## Where to go next
 
-1. **Mobile Security Assessment** 
-2. **Network Security & Lateral Movement**
-3. **Cryptography & Privacy Engineering**
-4. **Digital Forensics & Incident Response**
-
-Each blog will follow the same comprehensive, technical approach with practical examples and advanced techniques.
+To turn a long checklist into something that runs, read [OWASP ASVS 5.0 as running tests](https://www.bugb.io/blogs/owasp-asvs-5-as-running-tests). To choose a tool for the work, see [AI pentesting tools compared](https://www.bugb.io/compare/ai-pentesting-tools).

@@ -1120,3 +1120,7 @@ if __name__ == "__main__":
 ```
 
 This comprehensive guide provides the foundation for professional Apache Flink security assessment while maintaining responsible disclosure practices throughout the reconnaissance and exploitation process.
+
+## Where to go next
+
+Flink is one of many tools that ship open. [Critical services and their default logins](https://www.bugb.io/blogs/critical-services-exposed-ports-default-authentication) lists more of them. If your own app sits next to one, [find the door that nobody guards](https://www.bugb.io/blogs/undefended-paths-find-the-door-nobody-guards).

@@ -1356,4 +1356,6 @@ def demonstrate_post_quantum_migration():
 
 This comprehensive cryptography and privacy engineering guide covers advanced topics from zero-knowledge proofs to post-quantum cryptography, providing practical implementations and frameworks for modern privacy-preserving systems.
 
-Let me now create the final blog on Digital Forensics & Incident Response.
+## Where to go next
+
+Most teams will not write their own cryptography, but many write the check around it. [Five mistakes in webhook signatures](https://www.bugb.io/blogs/testing-webhook-signatures-as-code) shows how a correct signature still paid one event three times. When a customer asks how you store passwords, [the security questionnaire guide](https://www.bugb.io/solutions/security-questionnaire) has the command that finds the answer.
