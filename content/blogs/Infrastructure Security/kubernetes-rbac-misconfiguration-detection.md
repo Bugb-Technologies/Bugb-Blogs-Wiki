@@ -589,7 +589,7 @@ func testTokenValidity(host string, token string) *Finding {
 
 ## Where to go next
 
-A rule that is too wide was often added for one afternoon and never removed. [Accepting a risk with an end date](https://www.bugb.io/blogs/accepting-a-risk-with-an-end-date) shows how to make such an exception expire. The next check on the same cluster is [service account tokens](https://www.bugb.io/blogs/kubernetes-service-account-token-abuse-detection).
+A wide rule added for one afternoon can stay for years. [Accepting a risk with an end date](https://www.bugb.io/blogs/accepting-a-risk-with-an-end-date) shows how to make such an exception expire. The next check on the same cluster is [service account tokens](https://www.bugb.io/blogs/kubernetes-service-account-token-abuse-detection).
 
 ## References
 

@@ -828,7 +828,7 @@ jq -r '.findings[] | [.target, .severity, .title, .cvss_score] | @csv' \
 
 ## Where to go next
 
-An open Redis is usually a setting that nobody wrote down as a decision. [Six decisions your team made and nobody wrote down](https://www.bugb.io/blogs/security-decision-records-six-examples) shows how to record one so it survives the next deploy. Bravos also reads [server files in the same scan as your code](https://www.bugb.io/bravos/sast).
+Leaving Redis open to a network is a decision, even when nobody wrote it down. [Six decisions your team made and nobody wrote down](https://www.bugb.io/blogs/security-decision-records-six-examples) shows how to record one so it survives the next deploy. Bravos also reads [server files in the same scan as your code](https://www.bugb.io/bravos/sast).
 
 ## References
 

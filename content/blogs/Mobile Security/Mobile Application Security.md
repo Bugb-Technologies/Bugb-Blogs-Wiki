@@ -1676,4 +1676,4 @@ This comprehensive mobile security assessment framework covers both Android and 
 
 ## Where to go next
 
-Most mobile holes that cost money are on the server the app talks to. [Tenant isolation testing](https://www.bugb.io/solutions/tenant-isolation-testing) shows how to try them with two accounts. If you would rather have people test the API behind your app, see [our penetration testing service](https://www.bugb.io/penetration-testing).
+A mobile app is only as safe as the server it talks to. [Tenant isolation testing](https://www.bugb.io/solutions/tenant-isolation-testing) shows how to try them with two accounts. If you would rather have people test the API behind your app, see [our penetration testing service](https://www.bugb.io/penetration-testing).

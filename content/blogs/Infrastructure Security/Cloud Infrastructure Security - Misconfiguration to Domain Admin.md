@@ -2097,4 +2097,4 @@ Remember: in the cloud, security is a shared responsibility, but the ultimate ac
 
 ## Where to go next
 
-Most of these paths begin with a key that was left somewhere. [Leaked credentials in git history](https://www.bugb.io/blogs/git-history-secret-scanning-detection) is a good first check. Bravos reads [code, packages, secrets and server files in one run](https://www.bugb.io/bravos/sast) and shows which findings an outsider can reach.
+A key left in an old commit can start any of these paths. [Leaked credentials in git history](https://www.bugb.io/blogs/git-history-secret-scanning-detection) is a good first check. Bravos reads [code, packages, secrets and server files in one run](https://www.bugb.io/bravos/sast) and shows which findings an outsider can reach.
