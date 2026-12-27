@@ -656,6 +656,10 @@ jobs:
 
 ---
 
+## Where to go next
+
+To check whether your state value is random enough, use [the OAuth state audit](https://www.bugb.io/blogs/oauth-state-parameter-security-audit). If you also accept tokens for an MCP server, [test that it refuses a token made for something else](https://www.bugb.io/solutions/mcp-server-security-testing).
+
 ## References
 
 ### Standards & Specifications

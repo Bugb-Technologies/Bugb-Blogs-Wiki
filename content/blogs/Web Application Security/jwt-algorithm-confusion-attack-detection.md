@@ -452,6 +452,10 @@ asymmetric_algs = ['RS256', 'RS384', 'RS512', 'ES256', 'ES384', 'ES512']
 
 ---
 
+## Where to go next
+
+A token can be checked correctly and still open the wrong record. [Tenant isolation testing](https://www.bugb.io/solutions/tenant-isolation-testing) covers that next step. When you fix the check, [make sure the fix did something](https://www.bugb.io/blogs/the-fix-that-passed-every-test-and-fixed-nothing).
+
 ## References
 
 ### Academic Papers & Research

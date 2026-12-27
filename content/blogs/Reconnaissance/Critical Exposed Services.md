@@ -528,3 +528,6 @@ Many critical services ship without authentication by default for several key re
 
 This explains why even modern infrastructure components often require explicit security hardening, creating an "insecure by default" problem that continues to plague many deployments.
 
+## Where to go next
+
+For three of these services in detail, read [Kafka on port 9092](https://www.bugb.io/blogs/pentesting-kafka-9092), [ClickHouse without a password](https://www.bugb.io/blogs/clickhouse-authentication-bypass-detection) and [Elasticsearch query injection](https://www.bugb.io/blogs/elasticsearch-query-injection-detection). Bravos also reads [server files in the same scan as your code](https://www.bugb.io/bravos/sast).

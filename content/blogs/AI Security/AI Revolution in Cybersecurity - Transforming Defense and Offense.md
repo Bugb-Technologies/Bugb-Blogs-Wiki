@@ -1039,3 +1039,7 @@ The integration of artificial intelligence into cybersecurity represents both th
 The future of cybersecurity is artificial intelligence. The question is not whether AI will transform security, but whether organizations will be ready for the transformation when it arrives. Those who begin preparing today will be best positioned to thrive in tomorrow's AI-driven security landscape.
 
 As we stand at the threshold of this new era, one thing is certain: the convergence of artificial intelligence and cybersecurity will define the next chapter of digital defense. The organizations that master this convergence will not just survive the coming changes—they will help shape the future of security itself.
+
+## Where to go next
+
+This article looked at the whole field from far away. For what changed in practice, read [what free AI attack tools mean for a company of 20 people](https://www.bugb.io/blogs/what-changed-when-attack-tools-became-free). If a coding agent already writes part of your product, [these are the mistakes it makes most often](https://www.bugb.io/solutions/ai-generated-code-security).

@@ -1394,4 +1394,6 @@ def generate_privilege_escalation_techniques():
 
 This comprehensive network security and lateral movement guide provides practical frameworks and techniques for advanced post-exploitation activities. The content covers systematic network reconnaissance, credential harvesting, privilege escalation, and lateral movement techniques used in real-world engagements.
 
-Let me continue with the next blog on Cryptography & Privacy Engineering.
+## Where to go next
+
+Attackers move sideways because one service trusts another without asking. [Undefended paths](https://www.bugb.io/blogs/undefended-paths-find-the-door-nobody-guards) shows how to find that kind of door in your own app, and [one threat model for many repositories](https://www.bugb.io/blogs/one-threat-model-for-many-repositories) shows it across services.

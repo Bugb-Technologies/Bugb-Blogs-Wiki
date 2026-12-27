@@ -79,3 +79,7 @@ GuardLink provides the source-level map of where to look. Cert-X-Gen tests threa
 For a founder, this makes the report easier to trust. For a developer, it makes the conversation more concrete: here is the behavior, here is the change, and here is what happened when we tested again.
 
 That is the standard we want a scanner to meet. Not more guesses. Better evidence.
+
+## Where to go next
+
+To see what counts as proof, read [the anatomy of a security test that tells the truth](https://www.bugb.io/blogs/anatomy-of-a-security-test-that-tells-the-truth). To try it on your own app, start with [pentest as code](https://www.bugb.io/bravos/pentests).

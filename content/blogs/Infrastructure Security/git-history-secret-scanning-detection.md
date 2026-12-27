@@ -646,6 +646,10 @@ jobs:
 
 ---
 
+## Where to go next
+
+A leaked key matters most when it still works. Bravos scans [code and git history for secrets](https://www.bugb.io/bravos/sast), checks where it can whether a key is still live, and never shows the value in its lists. If you are about to buy a company, [read its repository first](https://www.bugb.io/blogs/buying-a-company-read-its-code-first), because old keys can be in there too.
+
 ## References
 
 ### CVE Database & Advisories

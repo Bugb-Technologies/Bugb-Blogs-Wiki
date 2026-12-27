@@ -465,6 +465,10 @@ sensitiveMetrics := []string{
 
 ---
 
+## Where to go next
+
+A service mesh is one more place where a default becomes a decision. Next, check [the kubelet API](https://www.bugb.io/blogs/kubelet-api-exposure-detection) on the same cluster. Bravos also reads [your infrastructure files in the same scan as your code](https://www.bugb.io/bravos/sast).
+
 ## References
 
 ### CVEs & Advisories

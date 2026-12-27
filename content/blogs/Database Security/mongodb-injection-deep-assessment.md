@@ -700,6 +700,10 @@ Remediation Priority:
 
 ---
 
+## Where to go next
+
+Injection is one half of the problem. The other half is a correct query that returns somebody else's record, and [tenant isolation testing](https://www.bugb.io/solutions/tenant-isolation-testing) shows how to try that with two accounts. Once you have a fix, [check that it really fixed something](https://www.bugb.io/blogs/the-fix-that-passed-every-test-and-fixed-nothing).
+
 ## References
 
 ### Academic Papers & Research

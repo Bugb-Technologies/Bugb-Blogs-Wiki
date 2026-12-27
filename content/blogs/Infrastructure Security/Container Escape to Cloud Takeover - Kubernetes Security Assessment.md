@@ -1787,3 +1787,7 @@ As container technologies continue to evolve, several trends will shape the futu
 The container security landscape will continue to evolve rapidly, requiring security professionals to stay current with emerging threats, technologies, and best practices. Organizations that invest in comprehensive container security programs today will be best positioned to defend against tomorrow's advanced threats.
 
 Remember: in containerized environments, security is not a destination but a continuous journey of assessment, improvement, and adaptation to emerging challenges.
+
+## Where to go next
+
+For a real container escape with every command, read [the Portainer bind mount bypass](https://www.bugb.io/blogs/portainer-bind-mount-bypass-ghsa-jmr9-98g4-2phv). To check your own cluster, start with [the kubelet API](https://www.bugb.io/blogs/kubelet-api-exposure-detection) and [risky RBAC rules](https://www.bugb.io/blogs/kubernetes-rbac-misconfiguration-detection).

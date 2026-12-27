@@ -2094,3 +2094,7 @@ The complexity of modern cloud environments creates both unprecedented opportuni
 Cloud security is not a destination but a continuous journey of assessment, improvement, and adaptation to emerging threats. The techniques and methodologies presented in this guide provide the foundation for building resilient, secure cloud infrastructure that can withstand both current and future attack vectors.
 
 Remember: in the cloud, security is a shared responsibility, but the ultimate accountability for protecting your data and applications remains with your organization. Choose your security controls wisely, implement them comprehensively, and monitor them continuously.
+
+## Where to go next
+
+Most of these paths begin with a key that was left somewhere. [Leaked credentials in git history](https://www.bugb.io/blogs/git-history-secret-scanning-detection) is a good first check. Bravos reads [code, packages, secrets and server files in one run](https://www.bugb.io/bravos/sast) and shows which findings an outsider can reach.

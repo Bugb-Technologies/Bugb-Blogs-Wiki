@@ -563,6 +563,10 @@ def test_path_injection(host, port):
 
 ---
 
+## Where to go next
+
+The cure is to keep user text out of the template, and a green unit test does not prove you did. [The fix that passed every test](https://www.bugb.io/blogs/the-fix-that-passed-every-test-and-fixed-nothing) shows how to check. Bravos follows [user input to risky code](https://www.bugb.io/bravos/code-graph) in your own repository.
+
 ## References
 
 ### Academic Papers & Research

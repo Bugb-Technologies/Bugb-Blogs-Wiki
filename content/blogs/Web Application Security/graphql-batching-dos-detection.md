@@ -736,6 +736,10 @@ def custom_analysis(self, batch_result, timing_result):
 
 ---
 
+## Where to go next
+
+Batching is one GraphQL risk. The quieter one is a field that returns another customer's data, and [tenant isolation testing](https://www.bugb.io/solutions/tenant-isolation-testing) shows how to try it with two accounts. A check like this pays off when it [runs on every version](https://www.bugb.io/bravos/pentests).
+
 ## References
 
 ### Official Documentation

@@ -104,6 +104,10 @@ This is **defensive validation**—no exploit traffic—built to confirm you’r
 * **July 22–23, 2025** — Microsoft threat intel blog details ToolShell activity, actors, IOCs, and mitigations. ([Microsoft][1])
 * **July 24–Aug 6, 2025** — CISA updates alert repeatedly, adds MAR and KEV entries, highlights ransomware cases, and prescribes hunting guidance. ([CISA][2])
 
+## Where to go next
+
+ToolShell is a good example of a first fix that was not enough. We tried the same thing on a smaller hole in [the patch is in, now attack it again](https://www.bugb.io/blogs/the-patch-is-in-now-attack-it-again). For the hours before you can patch, read [four ways to hold the door](https://www.bugb.io/blogs/hold-the-door-while-you-wait-for-a-patch).
+
 ## References
 
 * **MSRC:** Customer guidance for SharePoint vulnerability **CVE-2025-53770/53771**. ([Microsoft Security Response Center][3])
@@ -116,11 +120,11 @@ This is **defensive validation**—no exploit traffic—built to confirm you’r
 
 *Need help verifying your farm is clean and correctly hardened? Bugb can run a safe, read-only validation pass and deliver a fix list tailored to your environment.*
 
-* [IT Pro](https://www.itpro.com/security/microsofts-new-sharepoint-vulnerability-everything-you-need-to-know?utm_source=chatgpt.com)
-* [The Times of India](https://timesofindia.indiatimes.com/technology/tech-news/microsoft-sharepoint-zero-day-breach-hits-75-servers-heres-what-the-company-said/articleshow/122805393.cms?utm_source=chatgpt.com)
-* [windowscentral.com](https://www.windowscentral.com/microsoft/microsofts-cybersecurity-crackdown-is-here-a-response-to-beijing-linked-breaches?utm_source=chatgpt.com)
+* [IT Pro](https://www.itpro.com/security/microsofts-new-sharepoint-vulnerability-everything-you-need-to-know)
+* [The Times of India](https://timesofindia.indiatimes.com/technology/tech-news/microsoft-sharepoint-zero-day-breach-hits-75-servers-heres-what-the-company-said/articleshow/122805393.cms)
+* [windowscentral.com](https://www.windowscentral.com/microsoft/microsofts-cybersecurity-crackdown-is-here-a-response-to-beijing-linked-breaches)
 
 [1]: https://www.microsoft.com/en-us/security/blog/2025/07/22/disrupting-active-exploitation-of-on-premises-sharepoint-vulnerabilities/ "Disrupting active exploitation of on-premises SharePoint vulnerabilities | Microsoft Security Blog"
 [2]: https://www.cisa.gov/news-events/alerts/2025/07/20/update-microsoft-releases-guidance-exploitation-sharepoint-vulnerabilities "UPDATE: Microsoft Releases Guidance on Exploitation of SharePoint Vulnerabilities | CISA"
-[3]: https://nvd.nist.gov/vuln/detail/CVE-2025-53770?utm_source=chatgpt.com "CVE-2025-53770 Detail - NVD"
-[4]: https://unit42.paloaltonetworks.com/microsoft-sharepoint-cve-2025-49704-cve-2025-49706-cve-2025-53770/?utm_source=chatgpt.com "Active Exploitation of Microsoft SharePoint Vulnerabilities"
+[3]: https://nvd.nist.gov/vuln/detail/CVE-2025-53770 "CVE-2025-53770 Detail - NVD"
+[4]: https://unit42.paloaltonetworks.com/microsoft-sharepoint-cve-2025-49704-cve-2025-49706-cve-2025-53770/ "Active Exploitation of Microsoft SharePoint Vulnerabilities"

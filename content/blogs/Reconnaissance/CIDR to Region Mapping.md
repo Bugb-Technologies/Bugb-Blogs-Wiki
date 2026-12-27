@@ -212,3 +212,6 @@ Embedding **region-based CIDR mapping** into your port scanning workflow moves y
 
 By viewing your attack surface through a geographic lens, your recon becomes both **deeper** and **smarter**—the hallmark of advanced cloud penetration testing.
 
+## Where to go next
+
+A map of addresses tells you where to look. [Critical services and their default logins](https://www.bugb.io/blogs/critical-services-exposed-ports-default-authentication) tells you what to look for. For a test of your own web app or API by our team, see [penetration testing](https://www.bugb.io/penetration-testing).
