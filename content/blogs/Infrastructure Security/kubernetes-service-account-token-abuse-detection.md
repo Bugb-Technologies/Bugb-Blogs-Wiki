@@ -2,6 +2,7 @@
 title: "Kubernetes Service Account Token Abuse Detection"
 slug: "kubernetes-service-account-token-abuse-detection"
 date: "2026-03-04"
+updated: "2027-01-01"
 author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Detect Kubernetes service account token misuse from over-privileged tokens to leaked credentials."
@@ -10,13 +11,15 @@ category: "infrastructure-security"
 
 # Kubernetes Service Account Token Abuse
 
+Kubernetes gives each pod a service account token unless you tell it not to. Anybody who gets hold of one can call the API server with that account's rights. To cut the risk, set `automountServiceAccountToken: false` where a pod does not call the API, give each app its own account, and close anonymous access to the kubelet.
+
 ## Executive Summary
 
 Kubernetes service account tokens are bearer credentials automatically mounted into every pod. When the Kubelet API or the Kubernetes API server is exposed without authentication, these tokens become trivially extractable — and once extracted, they can be used to authenticate to the API server with whatever permissions the service account holds, enabling full lateral movement across the cluster.
 
 This template detects four distinct vectors that expose service account tokens: unauthenticated Secrets API access, exposed Kubelet `/pods` endpoints that reveal token mount paths, over-permissioned default service accounts with automounting enabled, and simulated token pivoting to measure blast radius.
 
-> **Key Insight**: Service account token abuse is not a single CVE — it is a **misconfiguration chain**. Each link (anonymous Kubelet, open Secrets API, automount enabled, no RBAC scoping) is individually dangerous. CERT-X-GEN tests all four links simultaneously, something no YAML-based scanner can do.
+> **Key Insight**: Service account token abuse is not a single CVE. It is a **chain of settings**. An anonymous kubelet, an open Secrets API, tokens mounted by default and roles that are too wide are each a problem alone, and worse together. This template checks all four in one run.
 
 ### Quick Stats
 
@@ -91,26 +94,13 @@ The `default` service account in many misconfigured clusters — especially thos
 
 ---
 
-## Why Traditional Scanners Fail
+## What a simpler check tells you, and what this one adds
 
-### The YAML Limitation
+Each of these requests is an ordinary HTTPS call, and a scanner with multi step templates can make them too. What takes work is joining the answers up.
 
-Traditional YAML-based scanners can send HTTP requests and match patterns, but service account token abuse requires:
+This template runs four checks in order. It asks the API server for Secrets with no login, asks the kubelet for its pods, reads whether the default service account mounts its token by itself, and tries any token it found against `kube-system`. The last step is the useful one, because it shows how far one leaked token reaches.
 
-| Capability | YAML Scanner | CERT-X-GEN |
-|------------|-------------|------------|
-| Probe Kubelet port 10250 (HTTPS, self-signed cert) | | |
-| Parse PodList JSON and extract volume mount paths | | |
-| Identify service account token volumes across all pods | | |
-| Probe K8s API server Secrets endpoint (multiple namespaces) | | |
-| Decode base64 token data and detect JWT format | | |
-| Re-use extracted token to test pivoting blast radius | | |
-| Enumerate ServiceAccounts and check automount setting | | |
-| **Confidence Level** | ~15% | **95–98%** |
-
-### The Detection Gap
-
-A YAML scanner sees an open port. CERT-X-GEN understands what that open port means for the entire cluster's credential security posture.
+Run it only on a cluster you own. The fourth check uses a real token.
 
 ---
 

@@ -2,6 +2,7 @@
 title: "GitHub Enterprise SAML Encrypted Assertions Exposure Assessment"
 slug: "ghes-saml-encrypted-assertions-exposure"
 date: "2026-03-04"
+updated: "2027-01-01"
 author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Assess GitHub Enterprise Server for SAML encrypted assertion misconfiguration (CVE-2024-4985)."
@@ -107,45 +108,11 @@ The vulnerability exploits improper signature validation when encrypted assertio
 
 ---
 
-## Why Traditional Scanners Fail
+## What a simpler check tells you, and what this one adds
 
-### The YAML Limitation
+The version alone answers half the question. One request to `/api/v3/meta` can show the GitHub Enterprise Server version, and any HTTP scanner can read that header. If the version is patched, you can stop there.
 
-YAML-based scanners like Nuclei work through pattern matching and simple HTTP requests:
-
-```yaml
-# What Nuclei CAN do:
-id: ghes-detection
-requests:
- - method: GET
- path:
- - "{{BaseURL}}/api/v3/meta"
- matchers:
- - type: regex
- regex:
- - 'X-GitHub-Enterprise-Version: ([0-9.]+)'
-```
-
-This detects GHES but **cannot**:
-
-| Capability | YAML | CERT-X-GEN |
-|------------|------|------------|
-| Detect GHES instance | | |
-| Extract version from headers | | |
-| Parse SAML metadata XML | | |
-| Handle XML namespaces | | |
-| Detect encryption configuration | | |
-| Version comparison logic | | |
-| Multi-endpoint correlation | | |
-| **Exposure Assessment Confidence** | ~30% | **85%** |
-
-### The Detection Gap
-
-YAML can detect *that a GHES instance exists*. CERT-X-GEN can assess:
-- Exact version and exposure status
-- SAML authentication configuration
-- Encryption configuration signals from metadata
-- SP certificate presence
+If it is older, the next question is whether the risky setting is in use, because this issue needs SAML sign in with encrypted assertions. This template reads `/saml/metadata` and looks for the encryption signals in the XML, then reports the version and the configuration together. It never tries to sign in or to forge an assertion, so its answer is about exposure and not proof of a break in.
 
 ---
 

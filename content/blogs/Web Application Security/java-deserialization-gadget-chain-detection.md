@@ -2,6 +2,7 @@
 title: "Java Deserialization Gadget Chain Detection with CERT-X-GEN"
 slug: "java-deserialization-gadget-chain-detection"
 date: "2026-03-04"
+updated: "2027-01-01"
 author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Detect unsafe Java deserialization endpoints by probing for known gadget chains."
@@ -16,7 +17,7 @@ Java deserialization vulnerabilities represent one of the most catastrophic clas
 
 This vulnerability class brought down JBoss, WebLogic, Jenkins, and countless other enterprise middleware systems between 2015 and 2020. Despite patches existing, exposed deserialization endpoints remain widespread in legacy infrastructure.
 
-> **Key Insight**: Java deserialization endpoints communicate over raw TCP using a binary protocol — not HTTP. YAML-based scanners that only understand HTTP requests are fundamentally incapable of detecting this attack surface. CERT-X-GEN's polyglot Java template speaks the wire protocol directly.
+> **Key Insight**: Many Java deserialization endpoints listen on raw TCP and not on HTTP, so a scan that covers only web ports will not see them. This template speaks the Java serialization protocol itself.
 
 ### Quick Stats
 
@@ -88,40 +89,11 @@ The attack does not exploit a bug in serialization itself — it exploits the **
 
 ---
 
-## Why Traditional Scanners Fail
+## What a simpler check tells you, and what this one adds
 
-### The HTTP-Only Limitation
+Check how your scanner speaks. One that only sends HTTP will not see a Java service that listens on a raw TCP port. One with raw TCP templates can send the first bytes `AC ED 00 05` and watch the answer, which finds the likely places.
 
-Traditional YAML scanners like Nuclei operate exclusively over HTTP/HTTPS:
-
-```yaml
-# What Nuclei CAN do — HTTP only
-id: java-endpoint-detect
-requests:
- - method: GET
- path:
- - "{{BaseURL}}/invoke"
- matchers:
- - type: word
- words:
- - "java"
-```
-
-This fundamentally **cannot** detect raw TCP deserialization endpoints because:
-
-| Capability | YAML/Nuclei | CERT-X-GEN |
-|------------|-------------|------------|
-| Send raw binary bytes over TCP | | |
-| Speak Java serialization wire protocol | | |
-| Detect `0xACED 0x0005` magic in response | | |
-| Parse class descriptors from binary stream | | |
-| Fingerprint gadget libraries from error leakage | | |
-| Identify JMX, RMI, JBoss remoting endpoints | | |
-| **True positive rate** | ~0% | **92%** |
-
-### The Detection Gap
-
-YAML can find HTTP-wrapped Java services. CERT-X-GEN finds the raw TCP deserialization sockets that are the actual attack vector.
+This template does that first step and one more. It sends a harmless serialized `Long` and reads the error that comes back, looking for class names that show which libraries sit behind the port. That tells you where to look first. It runs no gadget chain and no command, so a finding is a strong lead and not proof of code execution.
 
 ---
 

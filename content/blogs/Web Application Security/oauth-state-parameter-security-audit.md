@@ -2,6 +2,7 @@
 title: "OAuth 2.0 State Parameter Security Audit Guide"
 slug: "oauth-state-parameter-security-audit"
 date: "2026-03-04"
+updated: "2027-01-01"
 author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Audit OAuth 2.0 state parameter implementations for entropy binding and replay protection."
@@ -133,21 +134,11 @@ The `state` parameter is a CSRF token for OAuth flows:
 
 ---
 
-## Why YAML Scanners Struggle
+## What a simpler check tells you, and what this one adds
 
-While not impossible, these operations are **hard to do reliably with YAML-only templates**:
+A single request shows whether `state` is there. To see whether it changes, every try needs a fresh session with no cookies, because a server may rightly reuse the value inside one session. Check how your scanner handles cookies before you trust what it says about a static value.
 
-| Capability | YAML Difficulty | CERT-X-GEN |
-|------------|-----------------|------------|
-| Single request/response | Easy | Easy |
-| Follow redirects selectively | Limited | Full control |
-| Parse URL parameters | Regex only | Native parsing |
-| Fresh session per request | Very hard | Built-in |
-| Cross-request correlation | Very hard | Native |
-| Complex severity logic | Very hard | Full language |
-| Entropy calculation | Not possible | Math library |
-
-The key limitation is **session isolation for static detection**: YAML templates typically reuse the same session/cookies, so detecting "same state across fresh sessions" is impractical.
+This template opens five fresh sessions, reads `state` from the `Location` header each time and compares the five. It stops there and never sends a request to the identity provider.
 
 ---
 

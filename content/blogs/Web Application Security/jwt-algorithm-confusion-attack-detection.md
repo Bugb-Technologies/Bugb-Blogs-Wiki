@@ -2,6 +2,7 @@
 title: "JWT Algorithm Confusion Attack Detection: Forging Tokens with Public Keys"
 slug: "jwt-algorithm-confusion-attack-detection"
 date: "2026-03-04"
+updated: "2027-01-01"
 author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Detect JWT algorithm confusion where switching RS256 to HS256 allows forging tokens with the public key."
@@ -10,13 +11,15 @@ category: "web-application-security"
 
 # JWT Algorithm Confusion Attack Detection
 
+JWT algorithm confusion happens when a server lets the token say how it should be checked. An attacker changes RS256 to HS256, signs a token with your public key and is let in as anybody. The fix is one line in most libraries. Name the algorithm you accept when you verify, and refuse every other.
+
 ## Executive Summary
 
 JWT (JSON Web Token) algorithm confusion is a critical vulnerability that affects applications using asymmetric cryptography (RS256, ES256) for token verification. When an application accepts the algorithm specified in the token header without proper validation, attackers can switch from asymmetric to symmetric verification (HS256), using the public key as the HMAC secret.
 
 **The result?** Complete authentication bypass. An attacker can forge valid tokens for any user, including administrators.
 
-> **Key Insight**: This vulnerability cannot be detected with simple pattern matching or YAML-based templates. It requires cryptographic operations, key extraction, and token manipulation—exactly what CERT-X-GEN's polyglot templates excel at.
+> **Key Insight**: You cannot see this hole by reading responses. You have to forge a token with the public key, send it, and see whether the server takes it.
 
 ### Quick Stats
 
@@ -90,41 +93,13 @@ When an attacker changes `alg` from `RS256` to `HS256`, the `public_key` (a stri
 
 ---
 
-## Why Traditional Scanners Fail
+## What a simpler check tells you, and what this one adds
 
-### The YAML Limitation
+Finding the public key is the easy part. Many services publish it at `/.well-known/jwks.json`, and that is correct and not a problem. A scanner that reports the key has not found a hole.
 
-Traditional YAML-based scanners like Nuclei work through pattern matching:
+The real test is whether your server accepts a token it should refuse. You take the public key, use it as if it were a shared secret, sign a token with HS256 and send it. A 401 or 403 is the right answer. A 200 means the server let the token choose its own algorithm.
 
-```yaml
-# What Nuclei CAN do:
-id: jwt-endpoint-detection
-requests:
- - method: GET
- path:
- - "{{BaseURL}}/.well-known/jwks.json"
- matchers:
- - type: word
- words:
- - '"keys"'
- - '"kty"'
-```
-
-This detects JWT endpoints but **cannot**:
-
-| Capability | YAML | CERT-X-GEN |
-|------------|------|------------|
-| Find JWKS endpoint | | |
-| Extract RSA public key | | |
-| Convert JWKS to PEM | | |
-| Sign with HMAC-SHA256 | | |
-| Forge complete token | | |
-| Verify exploitation | | |
-| **Confidence Level** | ~20% | **95%** |
-
-### The Detection Gap
-
-YAML can detect *indicators* of JWT usage. CERT-X-GEN can verify *actual exploitability*.
+Several tools can do this by hand, `jwt_tool` among them. A scripted check is worth having when you want to run it again after every change to the login code.
 
 ---
 

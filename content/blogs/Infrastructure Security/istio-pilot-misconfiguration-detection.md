@@ -2,6 +2,7 @@
 title: "Istio Pilot Misconfiguration: Service Mesh Control Plane Exposure"
 slug: "istio-pilot-misconfiguration-detection"
 date: "2026-03-04"
+updated: "2027-01-01"
 author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Detect exposed Istio Pilot control plane endpoints that leak service mesh configuration."
@@ -16,7 +17,7 @@ Istio Pilot (istiod) is the control plane of the Istio service mesh. It manages 
 
 **The result?** Complete service mesh reconnaissance. In the worst case, an attacker can register a rogue Envoy proxy and receive live xDS updates, effectively wiretapping internal service-to-service communication.
 
-> **Key Insight**: This vulnerability cannot be reliably detected with simple HTTP pattern matching. It requires multi-port TCP probing, gRPC connection testing, and semantic analysis of Istio-specific HTTP response codes — exactly what CERT-X-GEN's Go templates excel at.
+> **Key Insight**: The control plane listens on several ports that speak different protocols. A check of one port with plain HTTP shows only part of the exposure.
 
 ### Quick Stats
 
@@ -88,40 +89,13 @@ Istio is designed to run inside Kubernetes where network isolation is assumed. M
 
 ---
 
-## Why Traditional Scanners Fail
+## What a simpler check tells you, and what this one adds
 
-### The YAML Limitation
+A plain request to `/ready` on port 8080 finds many exposed control planes, and a simple HTTP template is enough for that.
 
-A YAML-based scanner can send an HTTP GET and match response patterns:
+Two things are easy to get wrong. A 503 from `/ready` can mean that istiod is running and not yet in step with Kubernetes, so it should not be thrown away as an error. Port 15010 speaks gRPC, so a plain HTTP request gets a reset, which still shows that the port is open to you.
 
-```yaml
-# What a YAML scanner CAN do:
-id: istio-port-check
-requests:
- - method: GET
- path:
- - "{{BaseURL}}:8080/ready"
- matchers:
- - type: status
- status: [200, 503]
-```
-
-This approach has critical blind spots:
-
-| Capability | YAML | CERT-X-GEN |
-|------------|------|------------|
-| Detect HTTP admin port (8080) | | |
-| Distinguish 503 = Istio present vs generic 503 | | |
-| Probe raw TCP gRPC port (15010) | | |
-| Detect gRPC exposure via TCP connect + reset | | |
-| Parse Istio-specific metrics indicators | | |
-| Multi-port correlation (all three ports) | | |
-| Graceful handling of TCP resets vs timeouts | | |
-| **False positive rate** | High | **Low** |
-
-### The Detection Gap
-
-A YAML scanner hitting port 15010 with HTTP/1.1 will receive a TCP connection reset (gRPC speaks HTTP/2 framing). Most YAML scanners will classify this as "unreachable" and produce no finding — missing the exposure entirely. CERT-X-GEN's Go template uses `net.DialTimeout` at the TCP layer, treating a successful TCP connect as the detection signal regardless of the application-layer response.
+This template handles both, checks ports 8080, 15010 and 15014 in one run, and looks for Istio's own names in the answer before it reports anything.
 
 ---
 

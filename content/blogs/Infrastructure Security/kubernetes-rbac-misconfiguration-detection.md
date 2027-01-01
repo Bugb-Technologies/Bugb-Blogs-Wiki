@@ -2,6 +2,7 @@
 title: "Kubernetes RBAC Misconfiguration: Privilege Escalation Path Detection"
 slug: "kubernetes-rbac-misconfiguration-detection"
 date: "2026-03-04"
+updated: "2027-01-01"
 author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Detect dangerous Kubernetes RBAC misconfigurations and privilege escalation paths."
@@ -16,7 +17,7 @@ Kubernetes RBAC (Role-Based Access Control) misconfigurations represent one of t
 
 **The result?** Complete infrastructure takeover. An attacker can create privileged pods, read all secrets (including cloud provider credentials), execute commands in running containers, and pivot laterally across the entire cloud environment.
 
-> **Key Insight**: These misconfigurations cannot be reliably detected with simple port scans or YAML-based matchers. They require HTTP-aware probing, TLS-aware connections, JSON API response parsing, and RBAC enumeration logic — exactly what CERT-X-GEN's polyglot Go templates excel at.
+> **Key Insight**: A port scan shows that an API server is there. It takes a request without a token, and a look at the role bindings, to see what an unknown visitor may do.
 
 ### Quick Stats
 
@@ -105,42 +106,13 @@ The Kubernetes Dashboard, when exposed publicly (via `kubectl proxy` on port 800
 
 ---
 
-## Why Traditional Scanners Fail
+## What a simpler check tells you, and what this one adds
 
-### The YAML Limitation
+A request to `/api` on port 8080 shows an API server that is open on the insecure port. A simple HTTP template finds it, and that finding alone is worth fixing the same day.
 
-Traditional YAML-based scanners can detect open ports and simple HTTP responses, but they cannot reason about the **meaning** of what they find:
+The harder question is what an unknown visitor may do on a cluster that looks normal. This template asks port 6443 with no token, and when it gets an answer it reads the role bindings to see whether a dangerous role is given to everybody. It also looks for a dashboard with no login page.
 
-```yaml
-# What Nuclei CAN do:
-id: k8s-port-open
-requests:
- - method: GET
- path:
- - "{{BaseURL}}:8080/api"
- matchers:
- - type: word
- words:
- - '"kind"'
-```
-
-This detects port 8080 is open — but **cannot**:
-
-| Capability | YAML | CERT-X-GEN Go |
-|------------|------|----------------|
-| Detect insecure port 8080 | (basic) | (with K8s API confirmation) |
-| Verify it's actually a K8s API | | |
-| Enumerate live namespaces | | |
-| Test 6443 with strict TLS | | |
-| Enumerate ClusterRoleBindings | | |
-| Identify dangerous RBAC principals | | |
-| Detect Dashboard exposure | | |
-| Grade severity by actual impact | | |
-| **False positive rate** | High | **Near zero** |
-
-### The Detection Gap
-
-A port scanner sees `:8080 open`. CERT-X-GEN confirms it is a K8s API, enumerates namespaces to prove impact, and grades the finding at CVSS 10.0 — all in a single execution.
+It checks from the outside only. To review roles for people who do have an account, run `kubectl auth can-i --list` as that account.
 
 ---
 

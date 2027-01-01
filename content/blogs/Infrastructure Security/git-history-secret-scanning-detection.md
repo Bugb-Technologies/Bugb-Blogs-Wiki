@@ -2,6 +2,7 @@
 title: "Git History Secret Scanning: Detecting Leaked Credentials in Repositories"
 slug: "git-history-secret-scanning-detection"
 date: "2026-03-04"
+updated: "2027-01-01"
 author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Scan Git repository history for leaked API keys tokens and credentials."
@@ -9,6 +10,8 @@ category: "infrastructure-security"
 ---
 
 # Git History Secret Scan
+
+Deleting a secret in a new commit does not remove it. It stays in the history, and anybody who can read the `.git` folder on your web server can get it back. To check, open `/.git/HEAD` on your site. If you see `ref: refs/heads/`, block the folder now and replace every secret that was ever committed.
 
 ## Executive Summary
 
@@ -81,42 +84,13 @@ The git object model is append-only by design. Without running `git filter-repo`
 
 ---
 
-## Why Traditional Scanners Fail
+## What a simpler check tells you, and what this one adds
 
-### The YAML Limitation
+One request to `/.git/HEAD` tells you the directory is exposed. Almost any scanner can make it, and it is enough reason to block the path today.
 
-Traditional YAML-based scanners like Nuclei can detect the presence of a `.git` directory but cannot correlate findings across multiple files or extract and classify secrets:
+It does not tell you what leaked. This template carries on through the files that can be read directly, such as `/.git/config` and `/.git/logs/HEAD`, and looks for credentials in the remote address and for known secret patterns in the log. It hides the values it finds, so the report does not become a second leak.
 
-```yaml
-# What a YAML scanner CAN do:
-id: git-directory-exposure
-requests:
- - method: GET
- path:
- - "{{BaseURL}}/.git/HEAD"
- matchers:
- - type: word
- words:
- - "ref: refs/heads/"
-```
-
-This produces a single low-confidence "exposed git directory" finding with no context about actual impact.
-
-| Capability | YAML | CERT-X-GEN |
-|------------|------|------------|
-| Detect `.git/HEAD` accessible | | |
-| Fetch and parse `.git/config` | | |
-| Extract remote URL with embedded creds | | |
-| Scan `logs/HEAD` for secret patterns | | |
-| Match 13+ secret pattern types | | |
-| Redact matched secrets in output | | |
-| Severity escalation based on findings | | |
-| Detect creds-in-URL vs creds-in-files | | |
-| **Confidence Level** | ~30% | **95%** |
-
-### The Detection Gap
-
-A YAML scanner tells you "the `.git` directory is accessible." CERT-X-GEN tells you "the `.git` directory is accessible, the remote URL contains a GitHub deploy token, and a Stripe live key was found in 3 git log files."
+It does not rebuild the whole repository from `/.git/objects/`. If the directory was exposed, treat every secret that was ever committed as leaked, and scan the full history in your own clone with a tool made for that, such as Gitleaks.
 
 ---
 
