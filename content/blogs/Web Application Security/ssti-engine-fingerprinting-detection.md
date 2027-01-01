@@ -2,6 +2,7 @@
 title: "Server-Side Template Injection Engine Fingerprinting"
 slug: "ssti-engine-fingerprinting-detection"
 date: "2026-03-04"
+updated: "2027-01-01"
 author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Detect and fingerprint SSTI vulnerabilities across Jinja2 Twig Freemarker Velocity and more."
@@ -89,55 +90,13 @@ Attacker payload: `?name=${7*7}` → Server executes expression
 
 ---
 
-## Why Traditional Scanners Struggle
+## What a simpler check tells you, and what this one adds
 
-### The Multi-Engine Problem
+The classic first check is to send `{{7*7}}` and look for `49` in the page. Any scanner can do it. It gives false alarms, because a page may hold the number 49 for other reasons, and it misses engines that use other marks.
 
-Traditional web vulnerability scanners face several challenges:
+This template sends the sum in the form each of seven engines understands, in several places, and looks for `49` as a separate word. Which form was worked out is a clue to the engine.
 
-| Challenge | Impact | CERT-X-GEN Solution |
-|-----------|--------|---------------------|
-| **Engine Diversity** | Different syntax per engine | Tests 7+ engines simultaneously |
-| **Context Awareness** | Injection points vary | Tests GET/POST parameters, headers, paths |
-| **False Positives** | Math in HTML can be coincidental | Verifies expected output matches |
-| **Performance** | Testing all permutations is slow | Optimized payload selection |
-
-### YAML Scanner Limitations
-
-**What Nuclei CAN do:**
-```yaml
-id: ssti-detection
-requests:
- - raw:
- - |
- GET /?q={{7*7}} HTTP/1.1
- Host: {{Hostname}}
- matchers:
- - type: word
- words:
- - "49"
-```
-
-**What it CANNOT do:**
-- Distinguish between `49` in page content vs. template output
-- Test multiple engines efficiently
-- Verify the engine type
-- Handle encoding/context variations
-- Provide confidence scoring
-
-**CERT-X-GEN Advantage:**
-```python
-# Tests multiple engines with verification
-for payload, expected, engine, pattern in PAYLOADS:
- response = send_payload(payload)
- if re.search(pattern, response) and expected in response:
- # Confirmed: engine is vulnerable
- return {
- "engine": engine,
- "confidence": 90,
- "evidence": response
- }
-```
+Two habits make the result firmer. Use a sum with an unusual answer, such as `{{1337*7331}}`, and look at the page without the payload first. And note that several engines share the same marks, so confirm the engine before you choose a fix.
 
 ---
 

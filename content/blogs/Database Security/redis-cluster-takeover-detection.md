@@ -2,6 +2,7 @@
 title: "Redis Cluster Takeover Detection: Protocol Abuse and Slot Manipulation"
 slug: "redis-cluster-takeover-detection"
 date: "2026-03-04"
+updated: "2027-01-01"
 author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Detect Redis Cluster instances vulnerable to topology manipulation through CLUSTER commands."
@@ -16,7 +17,7 @@ Redis Cluster Takeover is a critical vulnerability that affects Redis instances 
 
 **The result?** Complete data access, denial of service, or data exfiltration. An attacker can force nodes to join malicious clusters, redirect slot ownership, and intercept sensitive data.
 
-> **Key Insight**: This vulnerability requires native Redis protocol implementation, concurrent testing of multiple attack vectors, and precise timeout control—exactly what Go templates in CERT-X-GEN excel at.
+> **Key Insight**: An open port says little. What matters is whether the server answers cluster commands from a stranger, so the check has to speak the Redis protocol and ask.
 
 ### Quick Stats
 
@@ -109,44 +110,11 @@ cluster-port 16379 # Behind firewall
 
 ---
 
-## Why Traditional Scanners Fail
+## What a simpler check tells you, and what this one adds
 
-### The YAML Limitation
+Finding Redis is easy. Send `INFO` to port 6379 and look for `redis_version` in the answer. Most scanners with raw TCP templates do this well, and if all you need is a list of open Redis ports, that is enough.
 
-Traditional YAML-based scanners work through HTTP pattern matching:
-
-```yaml
-# What Nuclei CAN do:
-id: redis-detection
-network:
- - inputs:
- - data: "INFO\r\n"
- host:
- - "{{Hostname}}"
- - "{{Hostname}}:6379"
- matchers:
- - type: word
- words:
- - "redis_version"
-```
-
-This detects Redis but **cannot**:
-
-| Capability | YAML | Go Template |
-|------------|------|-------------|
-| Detect Redis running | | |
-| Test CLUSTER INFO | | |
-| Parse cluster topology | | |
-| Check auth requirements | | |
-| Test CLUSTER MEET | | |
-| Verify slot manipulation | | |
-| Concurrent port testing | | |
-| **Confidence Level** | ~40% | **95%** |
-
-### The Detection Gap
-
-**YAML** can detect *indicators* of Redis cluster mode. 
-**CERT-X-GEN Go** can verify *actual exploitability* with native protocol support.
+It does not tell you whether the cluster can be changed by a stranger. This template goes on from there. It checks whether the server asks for a password, reads `CLUSTER INFO` and `CLUSTER NODES`, and looks at port 16379 beside 6379, so the finding says what an outsider could reach and not only that Redis is running.
 
 ---
 

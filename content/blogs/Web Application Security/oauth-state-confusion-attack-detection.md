@@ -2,6 +2,7 @@
 title: "OAuth 2.0 State Parameter Confusion Attack Detection"
 slug: "oauth-state-confusion-attack-detection"
 date: "2026-03-04"
+updated: "2027-01-01"
 author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Detect OAuth 2.0 implementations vulnerable to state parameter confusion and CSRF attacks."
@@ -21,7 +22,7 @@ The `state` parameter is a CSRF token that should be:
 
 **When missing or weak**, attackers can forge authorization requests and hijack the OAuth callback.
 
-> **Key Insight**: This vulnerability cannot be detected with simple pattern matching. It requires multi-step flow analysis, state entropy calculation, and correlation across multiple requests—exactly what CERT-X-GEN's Python templates excel at.
+> **Key Insight**: One request cannot show this. You have to start the login several times and compare the `state` values, because a value that never changes protects nobody.
 
 ### Quick Stats
 
@@ -126,43 +127,13 @@ When an app allows linking social accounts to existing accounts:
 
 ---
 
-## Why Traditional Scanners Fail
+## What a simpler check tells you, and what this one adds
 
-### The YAML Limitation
+You can check one login by hand. Press the button, look at the address you are sent to, and find `state`. Then do it again in a private window. If `state` is missing, or the same both times, you have found the problem.
 
-Traditional YAML-based scanners work through pattern matching:
+A page scan that only looks for the words Google or Facebook finds the login button and says nothing about this. The check has to follow the redirect, read `state` from the address, and compare several tries.
 
-```yaml
-# What Nuclei CAN do:
-id: oauth-endpoint-detection
-requests:
- - method: GET
- path:
- - "{{BaseURL}}/login"
- matchers:
- - type: word
- words:
- - "oauth"
- - "google"
- - "facebook"
-```
-
-This detects OAuth login pages but **cannot**:
-
-| Capability | YAML | CERT-X-GEN |
-|------------|------|------------|
-| Detect OAuth login buttons | | |
-| Follow redirects to OAuth provider | | |
-| Extract state parameter from URL | | |
-| Calculate state entropy | | |
-| Compare states across requests | | |
-| Identify static/predictable states | | |
-| Detect provider-specific patterns | | |
-| **Confidence Level** | ~15% | **85%** |
-
-### The Detection Gap
-
-YAML can detect *presence* of OAuth. CERT-X-GEN can verify *security* of the implementation.
+This template does that for every login it finds on the site. It also estimates how random the value is. That estimate comes from a few samples, so read it as a hint and look at the code that makes the value.
 
 ---
 

@@ -2,6 +2,7 @@
 title: "GraphQL Batching Denial-of-Service Detection"
 slug: "graphql-batching-dos-detection"
 date: "2026-03-04"
+updated: "2027-01-01"
 author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Detect GraphQL endpoints vulnerable to batching denial-of-service attacks."
@@ -20,7 +21,7 @@ GraphQL's batching feature, while powerful for legitimate use cases, can be expl
 - No rate limiting on batch operations
 - Exponential resource consumption patterns
 
-> **Key Insight**: Detecting GraphQL batching vulnerabilities requires dynamic JSON payload construction, response time measurement with statistical analysis, and incremental testing with configurable limits—exactly what CERT-X-GEN's Python templates excel at.
+> **Key Insight**: Batching is a feature and not a hole by itself. The question is whether the server sets a limit, so the check has to grow the batch step by step and time the answers.
 
 ### Quick Stats
 
@@ -108,45 +109,24 @@ query BatchedQuery {
 
 ---
 
-## Why Traditional Scanners Fail
+## What a simpler check tells you, and what this one adds
 
-### Limitations of YAML-Based Detection
+One request answers the first question. Send an array with two small queries to your GraphQL address, and if two answers come back, batching is on. Any HTTP tool can do that.
 
-YAML-based scanners like Nuclei face fundamental limitations when detecting GraphQL batching vulnerabilities:
+Batching being on is not a hole by itself. What matters is whether the server has a limit, and how much slower it gets as the batch grows. This template measures that. It times normal requests first, then sends batches of 2, 5, 10, 25 and 50 and compares.
 
-```yaml
-# What YAML CANNOT do:
-
-# 1. Dynamic JSON payload construction with variable batch sizes
-# 2. Response time measurement and statistical analysis
-# 3. Incremental testing with configurable limits
-# 4. Complex introspection query parsing
-# 5. Rate analysis and degradation detection
-# 6. Timing correlation across multiple requests
-```
-
-### The Detection Challenge
-
-
-| Detection Task | YAML Capability | Python Capability |
-|----------------|-----------------|-------------------|
-| Send batch payload | Static only | Dynamic construction |
-| Measure response time | Not supported | High-precision timing |
-| Statistical analysis | Not supported | Mean, variance, correlation |
-| Incremental testing | Fixed payloads | Configurable batch sizes |
-| Rate limiting detection | Not supported | Response code analysis |
-| Introspection parsing | Pattern match only | Full JSON parsing |
+Response times move around for many reasons, so run it more than once and on a test copy of your service.
 
 ---
 
 ## The CERT-X-GEN Approach
 
-### Why Python Excels Here
+### Why Python fits here
 
-CERT-X-GEN's Python template provides capabilities impossible in YAML:
+Growing a batch step by step and timing each answer is a few lines of Python:
 
 ```python
-# What CERT-X-GEN Python templates CAN do:
+# The steps in short:
 
 # 1. Dynamic batch payload construction
 batch_payload = [{"query": query} for _ in range(batch_size)]

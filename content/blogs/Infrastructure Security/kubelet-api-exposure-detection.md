@@ -2,6 +2,7 @@
 title: "Kubelet API Exposure: Node-Level Container Access Detection"
 slug: "kubelet-api-exposure-detection"
 date: "2026-03-04"
+updated: "2027-01-01"
 author: "Bugb Security Team"
 authorTitle: "Security Researchers"
 excerpt: "Detect exposed Kubelet APIs allowing unauthenticated node-level container operations."
@@ -86,35 +87,13 @@ In managed cloud environments (EKS, GKE, AKS), this is typically secured by defa
 
 ---
 
-## Why Traditional Scanners Fail
+## What a simpler check tells you, and what this one adds
 
-### The YAML Limitation
+An open port 10250 is normal. Every node has one, and a port scan that lists them all gives you a long list with no answer in it.
 
-A YAML scanner can confirm port 10250 is open and TLS is present. It cannot distinguish between an authenticated and an unauthenticated node:
+What matters is what the kubelet says to a stranger. A 401 or 403 means it asks who you are. A 200 with a list of pods means it does not. Any HTTP scanner can make that request if its template treats the three codes differently, so check yours before you trust its findings.
 
-```yaml
-# What a YAML scanner CAN do:
-id: kubelet-port-open
-requests:
- - method: GET
- path:
- - "{{BaseURL}}:10250/pods"
- matchers:
- - type: status
- status: [200, 401, 403]
-```
-
-This flags every reachable port 10250 as a finding — generating false positives on every properly secured node.
-
-| Capability | YAML | CERT-X-GEN |
-|------------|------|------------|
-| Detect port 10250 open | | |
-| Distinguish 200 vs 401/403 | partial | |
-| Handle self-signed TLS certs | | |
-| Parse pod count and namespaces | | |
-| Test both ports 10250 and 10255 | | |
-| Report secured nodes as INFO only | | |
-| **False Positive Rate** | High | **Zero** |
+This template makes the request on 10250 and on the read only port 10255, accepts the self signed certificates most clusters use, and lists the pod count and namespaces as evidence. A secured node is reported as information only.
 
 ---
 
